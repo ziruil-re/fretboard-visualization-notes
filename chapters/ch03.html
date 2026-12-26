@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>第 3 章：基础和弦音形状库 · 终极指板可视化</title>
-  <link rel="stylesheet" href="../assets/style.css" />
+  <link rel="stylesheet" href="../assets/style.css?v=3" />
 </head>
 <body>
   <div class="mobile-topbar">
@@ -51,46 +51,133 @@
 
     <main class="main">
       <div class="container">
-        <div class="eyebrow">第 3 章 · 已核对核心视频 #11、#12、#14、#15 与配套 PDF</div>
+        <div class="eyebrow">第 3 章 · 先看知识点与音程图，再进训练器</div>
         <h1>基础和弦音形状库（3 / 5 / 7 / b3 / b5 / b7）</h1>
-        <p class="lead">掌握四大最常用七和弦（<strong>Maj7、Min7、Dom7、m7b5</strong>）所需的全部两点形状与<strong>跨 G–B 弦补偿</strong>规律。训练器已修复剧透问题：<strong>出题时严格隐藏答案</strong>，支持空格键与固定速度自动连续出题。</p>
+        <p class="lead">覆盖四大常用七和弦（<strong>Maj7、Min7、Dom7、m7b5</strong>）的全部两点形状。本页按<strong>「① 核心规律与补偿表 → ② 6 张音程图与坐标 → ③ 自由实验室查表 → ④ 防剧透训练器考核」</strong>顺序编排。</p>
 
         <div class="progress-wrap" data-progress-scope="page" data-total="8">
           <div class="progress-label">本章完成 0 / 8 项</div>
           <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
         </div>
 
-        <h2>📐 两大核心规律（已核对视频 #11 / #12 / #14 / #15）</h2>
-        <div class="grid-2">
-          <div class="card">
-            <h3 style="margin-top:0;">1. 48 个有限形状 &amp; 命名逻辑</h3>
-            <p style="font-size:14px; margin-bottom:0;">
-              整套两点系统总共只有 <strong>48 个小型形状</strong>。每个音程单八度内<strong>最多 2 上行 + 2 下行</strong>。<br />
-              • <strong>为什么有些 Asc 1 在同弦、有些在邻弦？</strong>完全按手掌舒适跨度排序：<code>3/b3</code> 同弦够得着，所以 Asc 1 在同弦；<code>5</code> 同弦要跨 7 品太远，所以最近的邻弦 <code>(+1, +2)</code> 成为 Asc 1。<br />
-              • <code>Desc 1 / Desc 2</code> 同理：离根音最近的叫 1，再远一弦的叫 2。
-            </p>
-          </div>
-          <div class="card" style="border-color: rgba(245, 158, 11, 0.5);">
-            <h3 style="margin-top:0; color: var(--comp);">2. 跨 G–B 弦补偿口诀（不要当成新形状死背！）</h3>
-            <p style="font-size:14px; margin-bottom:0;">
-              标准调弦 G→B 只有 4 半音。<strong>把补偿看作原型形状的临时偏移，而不是第 49、50 个新形状</strong>：<br />
-              • <strong>上行补偿</strong>（跨 G→B 或 G→1e）：高音点往<strong>琴桥方向 +1 品</strong><br />
-              • <strong>下行补偿</strong>（跨 B→G、B→D 或 1e→G）：低音点往<strong>琴头方向 -1 品</strong><br />
-              • 原视频技巧：<strong>跳过</strong> G–B 弦的形状（如 <code>D→B</code>、<code>1e→G</code>）也会把调弦偏移一起带过去！练的时候可先按原型指型（不拨响），大声说出 <strong>「补偿」</strong> 后再挪 1 品弹响。
-            </p>
-          </div>
+        <h2>📐 一、两大核心规律（必读）</h2>
+
+        <div class="card">
+          <h3 style="margin-top:0;">1. 为什么只有 48 个有限形状？怎么命名？</h3>
+          <p style="font-size:14px; margin-bottom:0;">
+            整套两点系统总共只有 <strong>48 个小型形状</strong>，每个音程在单八度内<strong>最多 2 上行 + 2 下行</strong>。<br />
+            • <strong>命名规则按“手掌舒适距离”排</strong>：<code>3 / b3</code> 在同弦跨 3–4 品就够得着，所以 <code>Asc 1</code> 在同弦；<code>5</code> 在同弦跨 7 品太远，所以最近的邻弦 <code>(+1, +2)</code> 成为 <code>Asc 1</code>。<br />
+            • <code>Desc 1 / Desc 2</code> 同理：离根音最近的那根弦叫 1，再远一弦的叫 2。
+          </p>
         </div>
 
-        <h2>⏱️ Core Intervallic Function Drill 训练器（严格防剧透）</h2>
+        <div class="card" style="border-color: rgba(245, 158, 11, 0.55);">
+          <h3 style="margin-top:0; color: var(--comp);">2. 到底哪些弦之间要补偿？一句话秒懂！</h3>
+          <p style="font-size:14px; margin-bottom:10px;">
+            把六根弦分成两组（<code>6E</code> 最粗 ～ <code>1e</code> 最细）：<br />
+            • <strong>低音组</strong>：<code>6E · 5A · 4D · 3G</code>（组内相邻都是纯四度 = 5 半音）<br />
+            • <strong>高音组</strong>：<code>2B · 1e</code>（组内相邻也是纯四度 = 5 半音）<br />
+            • <strong>唯一断层</strong>就在 <strong><code>3 弦（G）</code> 和 <code>2 弦（B）</code> 之间</strong>（只有大三度 = 4 半音）！
+          </p>
+          <div class="callout warn" style="margin:10px 0 12px;">
+            <strong>判断铁律：只要根音弦和目标音弦「一头在 6/5/4/3 组，另一头在 2/1 组」，就一定要补偿 1 品！</strong><br />
+            哪怕中间隔着弦跳过去（比如 <strong>4 弦 ↔ 2 弦</strong>、<strong>3 弦 ↔ 1 弦</strong>），因为经过了 2–3 弦那道断层，<strong>一样要补偿！</strong>
+          </div>
+          <div class="table-wrap" style="margin:0;">
+            <table>
+              <thead>
+                <tr><th>跨弦组合（起点 → 终点）</th><th>是否要补偿？</th><th>怎么移 1 品？</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>6 / 5 / 4 / 3</code> 任意两弦之间（如 6↔4、5↔3、4↔3）</td><td><strong>❌ 不补偿</strong></td><td>保持原型形状</td></tr>
+                <tr><td><code>2 ↔ 1</code> 两弦之间</td><td><strong>❌ 不补偿</strong></td><td>保持原型形状</td></tr>
+                <tr><td><strong>上行跨断层</strong>：<code>3→2</code>、<strong><code>4→2</code></strong>、<code>3→1</code>（含将来 <code>4→1</code>）</td><td style="color:var(--comp);"><strong>✅ 要补偿</strong></td><td>目标音往<strong>琴桥（高品位）+1 品</strong></td></tr>
+                <tr><td><strong>下行跨断层</strong>：<code>2→3</code>、<strong><code>2→4</code></strong>、<code>1→3</code>（含将来 <code>1→4</code>）</td><td style="color:var(--comp);"><strong>✅ 要补偿</strong></td><td>目标音往<strong>琴头（低品位）-1 品</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:13px; color:var(--text-muted); margin:10px 0 0;">
+            记忆小技巧：<strong>永远不要把补偿后的样子当成新形状死背！</strong>记住“跨了 2–3 这道缝，上行 +1、下行 -1”即可。练习时可以先按出原型指型（不拨弦），大声说出<strong>「补偿」</strong>后再挪 1 品弹响。
+          </p>
+        </div>
+
+        <h2>🃏 二、先熟悉音程图：六大基础和弦音（无补偿原型）</h2>
+        <p style="font-size:14px; color:var(--text-muted); margin-top:-4px;">
+          先看熟这 6 张“环绕根音 R”的原型图（均未跨 2–3 弦断层），记清每个音程在上下两个八度内长什么样，再往下做互动查表和考核练习。
+        </p>
+        <div class="shape-card-grid" id="basicShapeCards"></div>
+
+        <div class="table-wrap" style="margin-top:20px;">
+          <table>
+            <thead>
+              <tr><th>音程</th><th>上行形状（Δ弦, Δ品）</th><th>下行形状（Δ弦, Δ品）</th><th>对应七和弦</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>3</strong></td><td>(0, +4) 同弦向右4品 · (+1, -1) 高一弦左1品</td><td>(-1, -3) 低一弦左3品 · (-2, +2) 低两弦右2品</td><td>Maj7, Dom7</td></tr>
+              <tr><td><strong>5</strong></td><td>(+1, +2) 高一弦右2品 · (+2, -3) 高两弦左3品</td><td>(-1, 0) 低一弦同品</td><td>Maj7, Min7, Dom7</td></tr>
+              <tr><td><strong>7</strong></td><td>(+2, +1) 高两弦右1品</td><td>(0, -1) 同弦左1品 · (-1, +4) 低一弦右4品</td><td>Maj7</td></tr>
+              <tr><td><strong>b3</strong></td><td>(0, +3) 同弦向右3品 · (+1, -2) 高一弦左2品</td><td>(-1, -4) 低一弦左4品 · (-2, +1) 低两弦右1品</td><td>Min7, m7b5</td></tr>
+              <tr><td><strong>b5</strong></td><td>(+1, +1) 高一弦右1品</td><td>(-1, -1) 低一弦左1品</td><td>m7b5</td></tr>
+              <tr><td><strong>b7</strong></td><td>(+2, 0) 高两弦同品</td><td>(0, -2) 同弦左2品 · (-1, +3) 低一弦右3品</td><td>Min7, Dom7, m7b5</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:12.5px; color:var(--text-muted); margin-top:-12px;">
+          说明：<code>+1 弦</code> = 往更细/更高音弦移 1 根；<code>+1 品</code> = 往琴桥方向移 1 品。跨 2–3 弦断层（含 <code>4↔2</code>、<code>3↔1</code>）时再按上面的表补 <code>+1</code>（上行）或 <code>-1</code>（下行）。
+        </p>
+
+        <h2>🧪 三、自由查阅：交互式两点形状实验室</h2>
         <p class="lead" style="margin-bottom: 12px;">
-          <strong>Step 1</strong> 只高亮目标弦（不标根音品格）→ <strong>Step 2</strong> 给出根音 R 与目标形状名（默认<strong>不剧透</strong>目标音位置和是否需要补偿）→ <strong>核对</strong> 才亮出目标音、连线与补偿结果。
+          把根音 <strong>R</strong> 点到 <code>4D / 3G / 2B / 1e</code> 弦上试试看，直观验证 <code>3↔2</code>、<code>4↔2</code>、<code>3↔1</code> 跨断层时琥珀色补偿音怎么偏移！
+        </p>
+
+        <div class="lab-panel" id="shapeLab">
+          <div class="lab-controls">
+            <span class="ctrl-label">音程 / 和弦：</span>
+            <button type="button" class="chip-btn active" data-mode="3">3</button>
+            <button type="button" class="chip-btn" data-mode="5">5</button>
+            <button type="button" class="chip-btn" data-mode="7">7</button>
+            <button type="button" class="chip-btn" data-mode="b3">b3</button>
+            <button type="button" class="chip-btn" data-mode="b5">b5</button>
+            <button type="button" class="chip-btn" data-mode="b7">b7</button>
+            <span class="ctrl-label" style="margin-left:8px;">|</span>
+            <button type="button" class="chip-btn" data-mode="maj7">Maj7</button>
+            <button type="button" class="chip-btn" data-mode="min7">Min7</button>
+            <button type="button" class="chip-btn" data-mode="dom7">Dom7</button>
+            <button type="button" class="chip-btn" data-mode="m7b5">m7b5</button>
+          </div>
+
+          <div class="lab-controls">
+            <div class="ctrl-group" data-role="shape-btns"></div>
+            <div class="ctrl-group" style="margin-left:auto;">
+              <button type="button" class="chip-btn active" data-role="toggle-lines">显示视线连线</button>
+            </div>
+          </div>
+
+          <div style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+            当前根音 R：<strong style="color:var(--accent-ink);" data-role="root-readout">4D 弦 第 7 品（A）</strong>（点击下方任意品格即可切换）
+          </div>
+
+          <div class="fretboard-scroll"><div data-role="board"></div></div>
+          <div class="legend-row">
+            <span><span class="legend-dot root"></span>根音 R</span>
+            <span><span class="legend-dot tone"></span>标准形状（未跨 2–3 断层）</span>
+            <span><span class="legend-dot comp"></span>已跨 2–3 断层补偿（上行 +1 / 下行 -1）</span>
+            <span style="color:var(--comp);">虚线 = 3G 与 2B 弦断层</span>
+          </div>
+          <div class="shape-info" data-role="info"></div>
+        </div>
+
+        <h2>⏱️ 四、开始考核练习：Core Drill 训练器（防剧透）</h2>
+        <p class="lead" style="margin-bottom: 12px;">
+          熟悉完上面的音程图和补偿规则后，在这里做真正无剧透考核：<strong>Step 1</strong> 只高亮目标弦（不标根音品格）→ <strong>Step 2</strong> 给出 `R` 和形状名（不画目标音、不剧透是否补偿）→ <strong>核对</strong> 才亮出答案与补偿说明。
         </p>
 
         <div class="trainer-shell" id="webIntervalsTrainer">
           <div class="trainer-topbar">
             <div>
               <strong>Core Drill（按 6E → 1e 六弦顺序遍历）</strong>
-              <div style="font-size:12.5px; color:var(--text-muted);">先开口念出「音程 + 上/下行形状名」，想清楚是否跨 G–B，再弹琴并核对</div>
+              <div style="font-size:12.5px; color:var(--text-muted);">先开口念出「音程 + 上/下行形状名」，自己判断有没有跨 2–3 断层，再弹琴核对</div>
             </div>
             <div class="ctrl-group">
               <button type="button" class="chip-btn" data-role="rand-root">🎲 随机根音</button>
@@ -102,20 +189,14 @@
             <button type="button" class="chip-btn primary" data-pace="toggle">▶ 自动连续出题</button>
             <label class="ctrl-group">BPM
               <select class="ctrl-select" data-pace="bpm">
-                <option value="36">36</option>
-                <option value="44">44</option>
-                <option value="52">52</option>
-                <option value="60" selected>60</option>
-                <option value="72">72</option>
-                <option value="84">84</option>
+                <option value="36">36</option><option value="44">44</option><option value="52">52</option>
+                <option value="60" selected>60</option><option value="72">72</option><option value="84">84</option>
               </select>
             </label>
             <label class="ctrl-group">每步
               <select class="ctrl-select" data-pace="beats">
-                <option value="2">2 拍</option>
-                <option value="4" selected>4 拍</option>
-                <option value="6">6 拍</option>
-                <option value="8">8 拍</option>
+                <option value="2">2 拍</option><option value="4" selected>4 拍</option>
+                <option value="6">6 拍</option><option value="8">8 拍</option>
               </select>
             </label>
             <label class="ctrl-group" style="font-size:12.5px;">
@@ -181,70 +262,9 @@
           <div class="legend-row">
             <span><span class="legend-dot root"></span>根音 R（Step 2 起显示）</span>
             <span><span class="legend-dot" style="background:var(--ok);"></span>核对：未补偿目标音</span>
-            <span><span class="legend-dot comp"></span>核对：跨 G–B 补偿目标音</span>
-            <span style="color:var(--comp);">虚线 = G 与 B 弦分界线</span>
+            <span><span class="legend-dot comp"></span>核对：跨 2–3 断层补偿目标音</span>
+            <span style="color:var(--comp);">虚线 = 3G 与 2B 弦断层</span>
           </div>
-        </div>
-
-        <h2>🧪 自由查阅：交互式两点形状实验室</h2>
-        <p class="lead" style="margin-bottom: 12px;">
-          本区域用于<strong>学习查表</strong>（非考核）：点击指板任意品格移动根音 R，自由切换 6 大音程与四大七和弦。
-        </p>
-
-        <div class="lab-panel" id="shapeLab">
-          <div class="lab-controls">
-            <span class="ctrl-label">音程 / 和弦：</span>
-            <button type="button" class="chip-btn active" data-mode="3">3</button>
-            <button type="button" class="chip-btn" data-mode="5">5</button>
-            <button type="button" class="chip-btn" data-mode="7">7</button>
-            <button type="button" class="chip-btn" data-mode="b3">b3</button>
-            <button type="button" class="chip-btn" data-mode="b5">b5</button>
-            <button type="button" class="chip-btn" data-mode="b7">b7</button>
-            <span class="ctrl-label" style="margin-left:8px;">|</span>
-            <button type="button" class="chip-btn" data-mode="maj7">Maj7</button>
-            <button type="button" class="chip-btn" data-mode="min7">Min7</button>
-            <button type="button" class="chip-btn" data-mode="dom7">Dom7</button>
-            <button type="button" class="chip-btn" data-mode="m7b5">m7b5</button>
-          </div>
-
-          <div class="lab-controls">
-            <div class="ctrl-group" data-role="shape-btns"></div>
-            <div class="ctrl-group" style="margin-left:auto;">
-              <button type="button" class="chip-btn active" data-role="toggle-lines">显示视线连线</button>
-            </div>
-          </div>
-
-          <div style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
-            当前根音 R：<strong style="color:var(--accent-ink);" data-role="root-readout">4D 弦 第 7 品（A）</strong>（点击下方任意品格即可切换）
-          </div>
-
-          <div class="fretboard-scroll"><div data-role="board"></div></div>
-          <div class="legend-row">
-            <span><span class="legend-dot root"></span>根音 R</span>
-            <span><span class="legend-dot tone"></span>标准形状（未跨 G–B）</span>
-            <span><span class="legend-dot comp"></span>已跨 G–B 弦补偿（上行 +1 / 下行 -1）</span>
-            <span style="color:var(--comp);">虚线 = G 与 B 弦分界线</span>
-          </div>
-          <div class="shape-info" data-role="info"></div>
-        </div>
-
-        <h2>🃏 六大基础和弦音 · 环绕总览图（无补偿原型）</h2>
-        <div class="shape-card-grid" id="basicShapeCards"></div>
-
-        <div class="table-wrap" style="margin-top:20px;">
-          <table>
-            <thead>
-              <tr><th>音程</th><th>上行形状（Δ弦, Δ品）</th><th>下行形状（Δ弦, Δ品）</th><th>对应七和弦</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><strong>3</strong></td><td>(0, +4) 同弦向右4品 · (+1, -1) 高一弦左1品</td><td>(-1, -3) 低一弦左3品 · (-2, +2) 低两弦右2品</td><td>Maj7, Dom7</td></tr>
-              <tr><td><strong>5</strong></td><td>(+1, +2) 高一弦右2品 · (+2, -3) 高两弦左3品</td><td>(-1, 0) 低一弦同品</td><td>Maj7, Min7, Dom7</td></tr>
-              <tr><td><strong>7</strong></td><td>(+2, +1) 高两弦右1品</td><td>(0, -1) 同弦左1品 · (-1, +4) 低一弦右4品</td><td>Maj7</td></tr>
-              <tr><td><strong>b3</strong></td><td>(0, +3) 同弦向右3品 · (+1, -2) 高一弦左2品</td><td>(-1, -4) 低一弦左4品 · (-2, +1) 低两弦右1品</td><td>Min7, m7b5</td></tr>
-              <tr><td><strong>b5</strong></td><td>(+1, +1) 高一弦右1品</td><td>(-1, -1) 低一弦左1品</td><td>m7b5</td></tr>
-              <tr><td><strong>b7</strong></td><td>(+2, 0) 高两弦同品</td><td>(0, -2) 同弦左2品 · (-1, +3) 低一弦右3品</td><td>Min7, Dom7, m7b5</td></tr>
-            </tbody>
-          </table>
         </div>
 
         <h2>✅ 本章练习打卡清单（Core Drill 6 大基础音程）</h2>
@@ -252,36 +272,36 @@
           <li class="check-item">
             <input type="checkbox" data-check-id="ch03:1" />
             <div class="check-body">
-              <div class="check-title">熟记跨 G–B 弦补偿口诀</div>
-              <div class="check-note">能脱口说出“上行高音往琴桥 +1 品；下行低音往琴头 -1 品”，记住跨过该缝隙的形状也要补。</div>
+              <div class="check-title">熟记跨断层补偿规则（含 4↔2、3↔1）</div>
+              <div class="check-note">能一眼判断起点弦和终点弦是否分属「6/5/4/3」与「2/1」两组：上行 +1、下行 -1。</div>
             </div>
           </li>
           <li class="check-item">
             <input type="checkbox" data-check-id="ch03:2" />
             <div class="check-body">
               <div class="check-title">完成 Core Drill：大三度（3）全六弦</div>
-              <div class="check-note">用上方训练器（关掉「提前提示是否需补偿」），遍历 6E→1e 全部可用形状。</div>
+              <div class="check-note">关掉「提前提示是否需补偿」，遍历 6E→1e 全部可用形状。</div>
             </div>
           </li>
           <li class="check-item">
             <input type="checkbox" data-check-id="ch03:3" />
             <div class="check-body">
               <div class="check-title">完成 Core Drill：纯五度（5）全六弦</div>
-              <div class="check-note">重点熟悉上行 (+1, +2) / (+2, -3) 和下行 (-1, 0) 跨 G–B 时的变化。</div>
+              <div class="check-note">重点体会 4→2 跨断层补偿：(+2, -3) 会变成 (+2, -2)。</div>
             </div>
           </li>
           <li class="check-item">
             <input type="checkbox" data-check-id="ch03:4" />
             <div class="check-body">
               <div class="check-title">完成 Core Drill：大七度（7）全六弦</div>
-              <div class="check-note">牢记“下行 1 紧贴根音左侧 1 品”，它是快速定位大七度的锚点。</div>
+              <div class="check-note">牢记“下行 1 紧贴根音左侧 1 品”，并注意 4→2 和 3→1 的上行 1 补偿。</div>
             </div>
           </li>
           <li class="check-item">
             <input type="checkbox" data-check-id="ch03:5" />
             <div class="check-body">
               <div class="check-title">完成 Core Drill：小三度（b3）全六弦</div>
-              <div class="check-note">和大三度（3）对照：所有 4 个形状刚好都往琴头方向移 1 品。</div>
+              <div class="check-note">和大三度对照：所有 4 个形状刚好都往琴头方向移 1 品。</div>
             </div>
           </li>
           <li class="check-item">
@@ -344,14 +364,14 @@
     </main>
   </div>
 
-  <script src="../assets/app.js"></script>
-  <script src="../assets/fretboard.js"></script>
-  <script src="../assets/trainer.js"></script>
+  <script src="../assets/app.js?v=3"></script>
+  <script src="../assets/fretboard.js?v=3"></script>
+  <script src="../assets/trainer.js?v=3"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-      SoloWebTrainer.initWebIntervalsTrainer(document.getElementById("webIntervalsTrainer"));
-      FretboardApp.initShapeLab(document.getElementById("shapeLab"));
       FretboardApp.initBasicShapeCards(document.getElementById("basicShapeCards"));
+      FretboardApp.initShapeLab(document.getElementById("shapeLab"));
+      SoloWebTrainer.initWebIntervalsTrainer(document.getElementById("webIntervalsTrainer"));
     });
   </script>
 </body>
