@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第 6 章：过和弦实战（Autumn Leaves） · 终极指板可视化</title>
+  <link rel="stylesheet" href="../assets/style.css?v=5" />
+</head>
+<body>
+  <div class="mobile-topbar">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">2P</span>
+      <span>第 6 章</span>
+    </a>
+    <button class="menu-btn" id="menuBtn" type="button">目录</button>
+  </div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <a class="brand" href="../index.html">
+          <span class="brand-mark">2P</span>
+          <span>终极指板可视化</span>
+        </a>
+        <div class="sidebar-sub">两点可视化系统 · 个人学习笔记</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-group-label">总览</div>
+        <a class="nav-link" href="../index.html"><span>课程地图与进度</span></a>
+        <div class="nav-group-label">第一阶段 · 基础锚点</div>
+        <a class="nav-link" href="ch01.html"><span>1. 导学与两点原理</span><span class="nav-badge done">已上线</span></a>
+        <a class="nav-link" href="ch02.html"><span>2. 根音锚点定位</span><span class="nav-badge done">已上线</span></a>
+        <div class="nav-group-label">第二阶段 · 和弦音与过和弦</div>
+        <a class="nav-link" href="ch03.html"><span>3. 基础和弦音形状库</span><span class="nav-badge done">已上线</span></a>
+        <a class="nav-link" href="ch04.html"><span>4. 训练与内化技巧</span><span class="nav-badge done">已上线</span></a>
+        <a class="nav-link" href="ch05.html"><span>5. 实时构建琶音</span><span class="nav-badge done">已上线</span></a>
+        <a class="nav-link active" href="ch06.html"><span>6. 过和弦实战</span><span class="nav-badge done">已上线</span></a>
+        <div class="nav-group-label">第三阶段 · 延伸音与音阶</div>
+        <span class="nav-link disabled"><span>7. 自然延伸音形状</span><span class="nav-badge">待整理</span></span>
+        <span class="nav-link disabled"><span>8. 实时构建音阶</span><span class="nav-badge">待整理</span></span>
+        <span class="nav-link disabled"><span>9. 半音阶补完</span><span class="nav-badge">待整理</span></span>
+        <div class="nav-group-label">第四阶段 · 综合与速查</div>
+        <span class="nav-link disabled"><span>10. 综合整合实战</span><span class="nav-badge">待整理</span></span>
+        <span class="nav-link disabled"><span>附录 · 形状与公式速查</span><span class="nav-badge">待整理</span></span>
+      </nav>
+      <div class="sidebar-foot">
+        <button class="theme-btn" id="themeToggle" type="button">☀️ 切换浅色模式</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+        <div class="eyebrow">第 6 章 · 全部 9 节视频已逐节听完核对（100%）</div>
+        <h1>过和弦实战（Autumn Leaves）</h1>
+        <p class="lead">这是第二阶段的收官大考！真实即兴里你不会再背固定琶音或音阶框——而是<strong>在 <code>3 弦 × 5 品</code> 小窗口里，跟着每一小节的新和弦切换最近的根音锚点，用两点形状从单音一路叠加到 4 个和弦音随机顺序</strong>，最后解除限制自由连接！</p>
+
+        <div class="progress-wrap" data-progress-scope="page" data-total="7">
+          <div class="progress-label">本章完成 0 / 7 项</div>
+          <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
+        </div>
+
+        <h2>🧠 一、两大练习模型 &amp; 为什么必须加「3 弦 × 5 品」限制？</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">两种核心练习（#39）</h3>
+            <ol style="font-size:13.5px; margin:0; padding-left:18px;">
+              <li><strong>固定和弦类型 + 每次随机换根音</strong>：分别练 <code>Maj7 / Min7 / Dom7 / m7b5</code>（Solo 中开 <code>Repeat: ON</code> + <code>Randomize Key on Repeat: ON</code>），依次走完 1→2→3→4 音。</li>
+              <li><strong>真实和弦进行</strong>：以爵士经典 <strong>Autumn Leaves（G 小调）</strong> 为例，把单音到四音的能力放进连续进行的真实和声里！</li>
+            </ol>
+            <p style="font-size:12.5px; color:var(--text-muted); margin:8px 0 0;">提醒：Solo 的 Changes Trainer 没有内置倒计时，<strong>建议自己定 5–10 分钟闹钟</strong>，避免脑力过载。</p>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">为什么要死守「3 弦 × 5 品」？（#40）</h3>
+            <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:6px;">它不是为了刁难你，而是有<strong>双重奇效</strong>：</p>
+            <ul style="font-size:13.5px; margin:0; padding-left:18px;">
+              <li><strong>防过载</strong>：每次只需盯着一小块指板区域。</li>
+              <li><strong>逼出双向选择</strong>：当上行形状掉出窗口时，<strong>你会被迫选用下行形状（反之亦然）</strong>，甚至逼出原本不熟的 <code>Asc 2 / Desc 2</code>！这才是真正的实时指板掌控力。</li>
+            </ul>
+          </div>
+        </div>
+
+        <h2>🪜 二、1 → 2 → 3 → 4 音进阶路线（#41–#45 全核对）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>阶段（原视频）</th><th>音程级别</th><th>Order 顺序设置</th><th>核心训练要点</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>单和弦音</strong>（#41）</td>
+                <td><code>R</code> / <code>3</code> / <code>5</code> / <code>7</code></td>
+                <td>单音</td>
+                <td>弹 <code>3 / 5 / 7</code> 级别时<strong>绝不先弹根音</strong>，只在脑中锚定它！体会小窗口逼你在 <code>Asc 1/2</code> 与 <code>Desc 1</code> 间抉择。</td>
+              </tr>
+              <tr>
+                <td><strong>双和弦音</strong>（#42）</td>
+                <td><code>R–3</code>、<strong><code>3–7</code></strong>、<code>5–7</code>、<code>R–7</code></td>
+                <td>Forward → <strong>Random（必开！）</strong></td>
+                <td><strong>重中之重是 <code>3–7</code>（导音骨架）</strong>：它们是七和弦色彩最关键的两颗音！开随机后顺序会不断翻转（如 <code>b3→b7</code> 变 <code>b7→b3</code>）。</td>
+              </tr>
+              <tr>
+                <td><strong>三和弦音</strong>（#43）</td>
+                <td><code>R–3–5</code>、<code>3–5–7</code></td>
+                <td>Forward → Reverse → <strong>Random</strong></td>
+                <td>原视频提示：忽略 Solo 里叫 “Root-3-5 Random Inversions” 的级别，现阶段专注 <code>R-3-5</code> 与 <code>3-5-7</code>。</td>
+              </tr>
+              <tr>
+                <td><strong>四和弦音</strong>（#44）</td>
+                <td><code>R–3–5–7</code></td>
+                <td>Forward → Reverse → <strong>Random</strong></td>
+                <td>实战切入 <strong>Autumn Leaves（G 小调）</strong>，把 <code>Repeat</code> 关掉防止曲尾乱移调，<strong>每换一个小节就切换锚点 R</strong>！</td>
+              </tr>
+              <tr>
+                <td><strong>解除限制</strong>（#45）</td>
+                <td>全 6 弦 × 6 品 或 全指板</td>
+                <td>任意（推荐 Random）</td>
+                <td>除了完全放开限制，还可以玩<strong>新限制游戏</strong>：例如「全曲<strong>只准用下行形状</strong>」、「全曲<strong>只准用上行形状</strong>」或上/下行交替！</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <strong>关于 Autumn Leaves 和弦骨架的说明：</strong>原课选用 G 小调版本（<code>Cm7 → F7 → Bbmaj7 → Ebmaj7 → Am7b5 → D7 → Gm7</code>，C 段含经过属七 <code>Gb7 / Fm7 / E7</code>）。因为第二阶段只覆盖基础七和弦音（1/3/5/7），下方训练器将谱面中的 <code>D7b9 / G7b9</code> 简化为基础 <code>D7 / G7</code>（延伸变化音 <code>b9</code> 将在第三阶段第 9 章正式解锁！）。
+        </div>
+
+        <h2>⏱️ 三、过和弦实时训练器（防剧透）</h2>
+        <p class="lead" style="margin-bottom: 12px;">
+          出题时<strong>只显示和弦符号、目标度数顺序（支持 Random 随机洗牌！）与空的虚线限制区</strong>，绝不剧透指板位置；按空格或等最后一拍自动揭晓参考锚点 R 与落点。
+        </p>
+
+        <div class="trainer-shell" id="changesChordToneTrainer">
+          <div class="trainer-topbar">
+            <div>
+              <strong>Changes Trainer · 1/2/3/4 和弦音实战（#39–#45）</strong>
+              <div style="font-size:12.5px; color:var(--text-muted);">复刻 Solo 核心逻辑：随机换根音 / Autumn Leaves / 3弦×5品窗口 / 随机顺序 / 方向限制</div>
+            </div>
+            <button type="button" class="chip-btn" data-role="reset">重置本轮</button>
+          </div>
+
+          <div class="pace-bar">
+            <button type="button" class="chip-btn primary" data-pace="toggle">▶ 自动连续出题</button>
+            <label class="ctrl-group">BPM
+              <select class="ctrl-select" data-pace="bpm">
+                <option value="32">32</option><option value="40">40</option><option value="50" selected>50</option>
+                <option value="60">60</option><option value="72">72</option><option value="84">84</option>
+              </select>
+            </label>
+            <label class="ctrl-group">每和弦
+              <select class="ctrl-select" data-pace="beats">
+                <option value="2">2 拍</option><option value="4" selected>4 拍</option>
+                <option value="8">8 拍</option>
+              </select>
+            </label>
+            <label class="ctrl-group" style="font-size:12.5px;">
+              <input type="checkbox" data-pace="auto-reveal" checked /> 最后一拍揭晓参考解
+            </label>
+            <label class="ctrl-group" style="font-size:12.5px;">
+              <input type="checkbox" data-pace="tick" checked /> 节拍声
+            </label>
+            <div class="beat-dots" data-pace="dots"></div>
+            <span style="color:var(--text-muted); margin-left:auto; font-size:12px;" data-pace="summary"></span>
+            <div class="pace-progress-bg"><div class="pace-progress-fill" data-pace="fill"></div></div>
+          </div>
+
+          <div class="lab-controls">
+            <select class="ctrl-select" data-role="source">
+              <option value="static-min7" selected>固定和弦：Min7 + 随机根音</option>
+              <option value="static-maj7">固定和弦：Maj7 + 随机根音</option>
+              <option value="static-dom7">固定和弦：Dom7 + 随机根音</option>
+              <option value="static-m7b5">固定和弦：m7b5 + 随机根音</option>
+              <option value="autumn">曲目：Autumn Leaves（G 小调骨架）</option>
+              <option value="ii-v-i">进行：大/小调 ii–V–I 循环</option>
+              <option value="custom">自定义和弦进行</option>
+            </select>
+            <select class="ctrl-select" data-role="level">
+              <option value="1-R">单音：R</option>
+              <option value="1-3">单音：3 / b3</option>
+              <option value="1-5">单音：5 / b5</option>
+              <option value="1-7">单音：7 / b7</option>
+              <option value="2-R3">双音：R – 3</option>
+              <option value="2-37" selected>双音：3 – 7（导音骨 · #42 推荐）</option>
+              <option value="2-R7">双音：R – 7</option>
+              <option value="2-57">双音：5 – 7</option>
+              <option value="3-R35">三音：R – 3 – 5</option>
+              <option value="3-357">三音：3 – 5 – 7（#43）</option>
+              <option value="4-all">四音：R – 3 – 5 – 7（#44）</option>
+            </select>
+            <select class="ctrl-select" data-role="iv-order">
+              <option value="fwd">顺序：Forward 正序</option>
+              <option value="rev">顺序：Reverse 倒序</option>
+              <option value="rand" selected>顺序：🎲 Random 随机（强烈推荐）</option>
+            </select>
+          </div>
+
+          <div class="lab-controls" style="margin-top:-6px;">
+            <select class="ctrl-select" data-role="zone-mode">
+              <option value="zone" selected>限制：相邻 3 弦 × 5 品（#40）</option>
+              <option value="wide">过渡：全 6 弦 × 6 品（#45）</option>
+              <option value="all">解除限制：全指板（#45）</option>
+            </select>
+            <select class="ctrl-select" data-role="zone-set">
+              <option value="0" selected>6E - 5A - 4D 弦</option>
+              <option value="1">5A - 4D - 3G 弦</option>
+              <option value="2">4D - 3G - 2B 弦</option>
+              <option value="3">3G - 2B - 1e 弦</option>
+            </select>
+            <select class="ctrl-select" data-role="zone-fret">
+              <option value="1">1–5 品</option>
+              <option value="3" selected>3–7 品</option>
+              <option value="5">5–9 品</option>
+              <option value="7">7–11 品</option>
+              <option value="8">8–12 品</option>
+            </select>
+            <select class="ctrl-select" data-role="dir-limit">
+              <option value="any" selected>方向：上/下行不限</option>
+              <option value="asc">挑战：仅上行形状（#45）</option>
+              <option value="desc">挑战：仅下行形状（#45）</option>
+            </select>
+          </div>
+
+          <div class="lab-controls" data-role="custom-wrap" style="display:none;">
+            <input type="text" class="custom-input" data-role="custom-input" value="Cm7 F7 Bbmaj7 Ebmaj7 Am7b5 D7 Gm7" placeholder="空格分隔和弦，如：Dm7 G7 Cmaj7" />
+            <button type="button" class="chip-btn primary" data-role="apply-custom">应用进行</button>
+          </div>
+
+          <div class="chord-strip" data-role="strip" style="display:none;"></div>
+
+          <div class="solo-stage">
+            <div class="solo-chord-name" data-role="chord-name">Cm7</div>
+            <div class="solo-badges" data-role="deg-badges"></div>
+            <div class="solo-cue" data-role="cue"></div>
+            <div class="ctrl-group" style="justify-content:center; margin-top:12px;">
+              <button type="button" class="chip-btn" data-role="hear">🔊 试听当前度数</button>
+              <button type="button" class="chip-btn primary" data-role="action">显示参考解（空格）</button>
+              <button type="button" class="chip-btn" data-role="next">跳过换和弦</button>
+            </div>
+            <div class="trainer-stats" data-role="stats"></div>
+          </div>
+
+          <div class="fretboard-scroll"><div data-role="board"></div></div>
+          <div class="legend-row">
+            <span><span class="legend-dot root"></span>参考锚点 R</span>
+            <span><span class="legend-dot" style="background:var(--ok);"></span>核对：未补偿目标音</span>
+            <span><span class="legend-dot comp"></span>核对：跨 2–3 断层补偿目标音</span>
+            <span style="color:var(--comp);">虚线 = 3G 与 2B 弦断层</span>
+          </div>
+        </div>
+
+        <h2>✅ 本章练习打卡清单</h2>
+        <ul class="checklist">
+          <li class="check-item">
+            <input type="checkbox" data-check-id="ch06:1" />
+            <div class="check-body">
+              <div class="check-title">单音级别（#41）：4 种和弦 × 3/5/7（不弹根音）</div>
+              <div class="check-note">在 3 弦 × 5 品窗口内，体会限制区如何逼你选对 Asc 1/2 或 Desc 1。</div>
+            </div>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-check-id="ch06:2" />
+            <div class="check-body">
+              <div class="check-title">双音级别（#42）：重点打通 3–7 导音骨架 + Random 随机顺序</div>
+              <div class="check-note">试着把窗口移到包含 G–B 断层的 <code>DGB / GBe</code> 弦组检验补偿反应。</div>
+            </div>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-check-id="ch06:3" />
+            <div class="check-body">
+              <div class="check-title">三音级别（#43）：R–3–5 与 3–5–7（开 Random）</div>
+              <div class="check-note">4 种七和弦随机换根音，自限每轮 5–10 分钟。</div>
+            </div>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-check-id="ch06:4" />
+            <div class="check-body">
+              <div class="check-title">Autumn Leaves（#44）：3 弦 × 5 品走完 4 音 Forward</div>
+              <div class="check-note">每一小节原地切换最近的根音锚点，不准大幅跳把位！</div>
+            </div>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-check-id="ch06:5" />
+            <div class="check-body">
+              <div class="check-title">Autumn Leaves：开启 Random 随机顺序通关</div>
+              <div class="check-note">感受打乱顺序后对指板实时掌控力的巨大跃升。</div>
+            </div>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-check-id="ch06:6" />
+            <div class="check-body">
+              <div class="check-title">解除限制挑战（#45）：全曲「仅用下行」或「仅用上行」</div>
+              <div class="check-note">也可以尝试放开到全 6 弦 × 6 品过渡，逐步连接整个指板。</div>
+            </div>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-check-id="ch06:7" />
+            <div class="check-body">
+              <div class="check-title">脱稿盲弹：不看节拍伴奏仅靠和弦音让听众听出进行（#38）</div>
+              <div class="check-note">录一段 32 小节的 Autumn Leaves 纯独奏，听听看是否没有伴奏也能听出和弦变化。</div>
+            </div>
+          </li>
+        </ul>
+
+        <h2>📺 对应原视频目录（9 节 / 33.5 分钟）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>编号</th><th>视频主题</th><th>时长</th><th>已核对音频</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>#37</td><td>Improvisation Performance Through Autumn Leaves（开篇示范）</td><td>2:55</td><td>✅ 已听核对</td></tr>
+              <tr><td>#38</td><td>How We Use Two-Point Shapes To Play Through Changes（无伴奏听出进行）</td><td>5:00</td><td>✅ 已听核对</td></tr>
+              <tr><td>#39</td><td>The Exercises We Are Using（静态随机根音 + 真实进行，自限 5–10 分钟）</td><td>3:17</td><td>✅ 已听核对</td></tr>
+              <tr><td>#40</td><td><strong>Applying Fretboard Limitations</strong>（3 弦 × 5 品的双重威力）</td><td>1:24</td><td>✅ 已听核对</td></tr>
+              <tr><td>#41</td><td>Working With Single Chord Tones（不弹根音 + 选对形状）</td><td>5:30</td><td>✅ 已听核对</td></tr>
+              <tr><td>#42</td><td><strong>Working With Two Chord Tones</strong>（3–7 导音骨 + Random 顺序）</td><td>3:59</td><td>✅ 已听核对</td></tr>
+              <tr><td>#43</td><td>Working With Three Chord Tones（R–3–5 与 3–5–7 + Random）</td><td>3:35</td><td>✅ 已听核对</td></tr>
+              <tr><td>#44</td><td><strong>Working With Four Chord Tones &amp; Randomisation</strong>（Autumn Leaves 实战）</td><td>5:42</td><td>✅ 已听核对</td></tr>
+              <tr><td>#45</td><td>Removing The Fretboard Limitations（全下行/全上行/拓展更多爵士进行）</td><td>2:04</td><td>✅ 已听核对</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pager">
+          <a class="pager-link" href="ch05.html">
+            <span class="pager-sub">上一章</span>
+            <span class="pager-title">← 第 5 章：实时构建琶音</span>
+          </a>
+          <a class="pager-link right" href="../index.html">
+            <span class="pager-sub">第二阶段全部完成 🎉</span>
+            <span class="pager-title">返回课程地图（查看第 7–10 章规划）→</span>
+          </a>
+        </div>
+
+        <footer class="site-footer">
+          个人学习笔记 · 第 6 章（第二阶段收官）已听完核对 Section 8 全部 9/9 节视频与配套 PDF；不包含受版权保护的原版 PDF 乐谱图片。
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/app.js?v=5"></script>
+  <script src="../assets/fretboard.js?v=5"></script>
+  <script src="../assets/trainer.js?v=5"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      SoloWebTrainer.initChangesChordToneTrainer(document.getElementById("changesChordToneTrainer"));
+    });
+  </script>
+</body>
+</html>

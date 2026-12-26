@@ -803,9 +803,1235 @@
     render();
   }
 
+  /* ------------------------------------------------------------------
+   * Shared chord-formula helper for Chapters 5 & 6
+   * ------------------------------------------------------------------ */
+  const CHORD_DEFS = {
+    maj7: {
+      suffix: "maj7",
+      label: "Maj7",
+      degrees: [
+        { slot: "R", iv: "R", semis: 0 },
+        { slot: "3", iv: "3", semis: 4 },
+        { slot: "5", iv: "5", semis: 7 },
+        { slot: "7", iv: "7", semis: 11 },
+      ],
+    },
+    min7: {
+      suffix: "m7",
+      label: "Min7",
+      degrees: [
+        { slot: "R", iv: "R", semis: 0 },
+        { slot: "3", iv: "b3", semis: 3 },
+        { slot: "5", iv: "5", semis: 7 },
+        { slot: "7", iv: "b7", semis: 10 },
+      ],
+    },
+    dom7: {
+      suffix: "7",
+      label: "Dom7",
+      degrees: [
+        { slot: "R", iv: "R", semis: 0 },
+        { slot: "3", iv: "3", semis: 4 },
+        { slot: "5", iv: "5", semis: 7 },
+        { slot: "7", iv: "b7", semis: 10 },
+      ],
+    },
+    m7b5: {
+      suffix: "m7b5",
+      label: "m7b5",
+      degrees: [
+        { slot: "R", iv: "R", semis: 0 },
+        { slot: "3", iv: "b3", semis: 3 },
+        { slot: "5", iv: "b5", semis: 6 },
+        { slot: "7", iv: "b7", semis: 10 },
+      ],
+    },
+  };
+
+  function detectChordType(quality) {
+    const q = (quality || "").trim().toLowerCase();
+    if (q.includes("m7b5") || q.includes("ø") || q.includes("-7b5") || q.includes("half")) return "m7b5";
+    if (q.includes("maj") || q.includes("Δ") || q.includes("ma7")) return "maj7";
+    if (q.startsWith("m") || q.startsWith("-") || q.includes("min")) return "min7";
+    return "dom7";
+  }
+
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function findRootFretOnString(s, rootPc, prefLo = 3, prefHi = 10) {
+    for (const [lo, hi] of [[prefLo, prefHi], [1, 13], [0, 15]]) {
+      for (let f = lo; f <= hi; f++) {
+        if ((FB.STRING_OPEN_MIDI[s] + f) % 12 === rootPc) return f;
+      }
+    }
+    return -1;
+  }
+
+  const FINGERING_ROTATIONS = {
+    "0,4": ["1 → 4", "2 → 4", "1 → 3"],
+    "0,3": ["1 → 4", "1 → 3", "2 → 4"],
+    "0,-1": ["2 → 1", "3 → 2", "4 → 3"],
+    "0,-2": ["3 → 1", "4 → 2"],
+    "1,-1": ["2 → 1", "3 → 2", "4 → 3"],
+    "1,-2": ["3 → 1", "4 → 2"],
+    "1,2": ["1 → 3", "2 → 4", "1 → 4"],
+    "1,1": ["1 → 2", "2 → 3", "3 → 4"],
+    "2,-3": ["4 → 1", "3 → 1"],
+    "2,1": ["1 → 2", "2 → 3", "3 → 4"],
+    "2,0": ["1 → 1 滚指", "2 → 2 滚指", "3 → 3 滚指", "1 → 2 分指"],
+    "-1,-3": ["4 → 1", "3 → 1"],
+    "-1,-4": ["4 → 1（大跨度）"],
+    "-1,0": ["1 → 1 滚指", "2 → 2 滚指", "3 → 3 滚指", "2 → 1 分指"],
+    "-1,-1": ["2 → 1", "3 → 2", "4 → 3"],
+    "-1,4": ["1 → 4", "1 → 3"],
+    "-1,3": ["1 → 4", "1 → 3", "2 → 4"],
+    "-2,2": ["1 → 3", "2 → 4"],
+    "-2,1": ["1 → 2", "2 → 3", "3 → 4"],
+  };
+
+  function getFingeringSuggestion(target, rStr, rFret) {
+    const rawKey = `${target.s - rStr},${target.f - rFret}`;
+    const list = FINGERING_ROTATIONS[rawKey];
+    if (list && list.length) return list;
+    const df = target.f - rFret;
+    if (df === 0) return ["1 → 1 滚指", "2 → 2 滚指", "3 → 3 滚指"];
+    if (df > 0) return ["1 → 2 / 2 → 3", "1 → 3 / 2 → 4", "1 → 4"];
+    return ["2 → 1 / 3 → 2", "3 → 1 / 4 → 2", "4 → 1"];
+  }
+
+  /* ------------------------------------------------------------------
+   * 4. Multi-Interval Trainer (Chapter 4 — Sec 5 & Sec 6, #19-#26)
+   *    Strict NO-SPOILER. Supports:
+   *      - interval group: 3/5/7 | b3/b5/b7 | all6
+   *      - root mode: fixed | random (with enharmonic display!)
+   *      - shape filter: all | asc | desc | asc1 | asc2 | desc1 | desc2
+   *      - string order: low2high (6→1) | high2low (1→6, #24!) | random
+   *      - Find Root First ON/OFF (#26!)
+   *      - Fingering rotation hint (#25!)
+   * ------------------------------------------------------------------ */
+  const ENHARMONIC_ROOTS = [
+    ["C"], ["C#", "Db"], ["D"], ["Eb", "D#"], ["E"], ["F"],
+    ["F#", "Gb"], ["G"], ["Ab", "G#"], ["A"], ["Bb", "A#"], ["B"],
+  ];
+
+  function displayRootLabel(pc, allowEnharmonic) {
+    const opts = ENHARMONIC_ROOTS[pc] || [NOTE_NAMES[pc]];
+    if (!allowEnharmonic || opts.length === 1) return opts[0];
+    return opts[Math.floor(Math.random() * opts.length)];
+  }
+
+  function initMultiIntervalsTrainer(el) {
+    if (!activeTrainerEl) activeTrainerEl = el;
+    let group = "nat"; // nat | flat | all6
+    let rootMode = "fixed"; // fixed | random
+    let rootPc = 9; // A
+    let currentRootName = "A";
+    let shapeConstraint = "all"; // all | asc | desc | asc1 | asc2 | desc1 | desc2
+    let strOrder = "low2high"; // low2high | high2low | random
+    let findRootFirst = true;
+    let hintComp = false;
+    let showFingerTip = true;
+    let avoidOpen = true; // #22 practical tip!
+
+    let curPrompt = null;
+    let stringSeqIdx = 0;
+    let phase = "root"; // root | interval | done
+    let completed = 0;
+
+    const groupSel = el.querySelector("[data-role='group']");
+    const rootModeSel = el.querySelector("[data-role='root-mode']");
+    const rootSel = el.querySelector("[data-role='root-note']");
+    const shapeSel = el.querySelector("[data-role='shape-filter']");
+    const strOrderSel = el.querySelector("[data-role='str-order']");
+    const findRootSel = el.querySelector("[data-role='find-root']");
+    const hintCompChk = el.querySelector("[data-role='hint-comp']");
+    const fingerChk = el.querySelector("[data-role='show-finger']");
+    const avoidOpenChk = el.querySelector("[data-role='avoid-open']");
+    const randRootBtn = el.querySelector("[data-role='rand-root']");
+    const actionBtn = el.querySelector("[data-role='action']");
+    const skipBtn = el.querySelector("[data-role='next']");
+    const hearBtn = el.querySelector("[data-role='hear']");
+
+    const contextEl = el.querySelector("[data-role='context']");
+    const rootBadge = el.querySelector("[data-role='root-badge']");
+    const ivBadge = el.querySelector("[data-role='iv-badge']");
+    const cueEl = el.querySelector("[data-role='cue']");
+    const fingerEl = el.querySelector("[data-role='finger-tip']");
+    const boardEl = el.querySelector("[data-role='board']");
+    const statsEl = el.querySelector("[data-role='stats']");
+
+    function getIntervalPool() {
+      if (group === "nat") return ["3", "5", "7"];
+      if (group === "flat") return ["b3", "b5", "b7"];
+      return ["3", "5", "7", "b3", "b5", "b7"];
+    }
+
+    function filterTargetsForConstraint(allTargets) {
+      if (!allTargets.length) return [];
+      if (shapeConstraint === "all") return allTargets;
+      if (shapeConstraint === "asc") return allTargets.filter((t) => t.dir === "asc");
+      if (shapeConstraint === "desc") return allTargets.filter((t) => t.dir === "desc");
+      // #20 rule: dedicate session to single shape id (e.g. asc1), fall back to sole shape in same dir if requested #2 doesn't exist
+      const exact = allTargets.filter((t) => t.shapeId === shapeConstraint);
+      if (exact.length) return exact;
+      const dir = shapeConstraint.startsWith("asc") ? "asc" : "desc";
+      const sameDir = allTargets.filter((t) => t.dir === dir);
+      return sameDir.length ? sameDir : [];
+    }
+
+    function pickPrompt() {
+      const pool = getIntervalPool();
+      const strings = strOrder === "high2low" ? [5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5];
+
+      for (let attempt = 0; attempt < 24; attempt++) {
+        if (rootMode === "random") {
+          let n = Math.floor(Math.random() * 12);
+          if (n === rootPc) n = (n + 5) % 12;
+          rootPc = n;
+          currentRootName = displayRootLabel(rootPc, true);
+        } else {
+          currentRootName = NOTE_NAMES[rootPc];
+        }
+
+        const rStr = strOrder === "random"
+          ? Math.floor(Math.random() * 6)
+          : strings[stringSeqIdx % 6];
+        if (strOrder !== "random") stringSeqIdx = (stringSeqIdx + 1) % 6;
+
+        const minF = avoidOpen ? 1 : 0;
+        const prefLo = avoidOpen ? 2 : 0;
+        const rFret = findRootFretOnString(rStr, rootPc, prefLo, 11);
+        if (rFret < minF) continue;
+
+        // Shuffle intervals to check one with an available matching shape on this string
+        const ivTries = shuffleArr(pool);
+        for (const iv of ivTries) {
+          const allT = FB.computeShapeTargets(rStr, rFret, iv, "all", minF, 15);
+          const matched = filterTargetsForConstraint(allT);
+          if (matched.length) {
+            const target = matched[Math.floor(Math.random() * matched.length)];
+            const fingers = getFingeringSuggestion(target, rStr, rFret);
+            const rotFinger = fingers[Math.floor(Math.random() * fingers.length)];
+            curPrompt = {
+              rStr,
+              rFret,
+              rootPc,
+              rootName: currentRootName,
+              iv,
+              target,
+              rotFinger,
+              fingers,
+              fallbackUsed: shapeConstraint.match(/^(asc|desc)[12]$/) && target.shapeId !== shapeConstraint,
+            };
+            phase = findRootFirst ? "root" : "interval";
+            return;
+          }
+        }
+      }
+
+      // Guaranteed fallback
+      const rStr = 1;
+      const rFret = findRootFretOnString(rStr, rootPc, 2, 11);
+      const t = FB.computeShapeTargets(rStr, rFret, pool[0], "all", 1, 15)[0];
+      curPrompt = {
+        rStr,
+        rFret,
+        rootPc,
+        rootName: currentRootName,
+        iv: pool[0],
+        target: t,
+        rotFinger: "2 → 1",
+        fingers: ["2 → 1", "3 → 2"],
+        fallbackUsed: false,
+      };
+      phase = findRootFirst ? "root" : "interval";
+    }
+
+    const pacer = createBeatPacer(el, {
+      onRevealBeat: () => {
+        if (phase === "interval") {
+          phase = "done";
+          completed++;
+          render();
+        }
+      },
+      onCycleEnd: () => {
+        if (phase === "root") {
+          phase = "interval";
+          render();
+        } else {
+          pickPrompt();
+          render();
+        }
+      },
+    });
+
+    function advanceByUser() {
+      if (phase === "root") {
+        phase = "interval";
+        render();
+      } else if (phase === "interval") {
+        phase = "done";
+        completed++;
+        render();
+      } else {
+        pickPrompt();
+        render();
+        if (pacer.isRunning()) pacer.restartCycle();
+      }
+    }
+
+    function render() {
+      if (!curPrompt) pickPrompt();
+      const p = curPrompt;
+      const t = p.target;
+      const strLabel = FB.STRING_LABELS[p.rStr];
+      const targetNote = FB.noteNameAt(t.s, t.f);
+      const modeText = strOrder === "high2low" ? "1e→6E 反向练下行" : strOrder === "low2high" ? "6E→1e 正序" : "随机弦";
+      const rootText = rootMode === "random" ? `随机根音（本次含等音拼写：${p.rootName}）` : `固定根音：${p.rootName}`;
+
+      if (rootSel) rootSel.style.display = rootMode === "fixed" ? "" : "none";
+      if (randRootBtn) randRootBtn.style.display = rootMode === "fixed" ? "" : "none";
+
+      contextEl && (contextEl.textContent = `${rootText} · 锚点弦：${strLabel} · ${modeText}`);
+
+      if (rootBadge) {
+        if (!findRootFirst) {
+          rootBadge.innerHTML = `R<small>只看不弹</small>`;
+          rootBadge.className = "solo-badge done";
+        } else {
+          rootBadge.innerHTML = `R<small>${phase === "root" ? "找根音 " + p.rootName : "锚点 R"}</small>`;
+          rootBadge.className = "solo-badge " + (phase === "root" ? "active" : "done");
+        }
+      }
+
+      if (ivBadge) {
+        const shapeShort = t.label.split(" ")[0];
+        ivBadge.innerHTML = `${p.iv}<small>${phase === "done" ? targetNote + " · " + shapeShort : shapeShort}</small>`;
+        ivBadge.className = "solo-badge " + (phase === "done" ? "hit" : phase === "interval" ? "active" : "pending");
+      }
+
+      if (cueEl) {
+        if (phase === "root") {
+          cueEl.textContent = `Step 1：先在 ${strLabel} 弦找到并弹响根音 ${p.rootName}（位置已隐藏）`;
+          cueEl.className = "solo-cue";
+        } else if (phase === "interval") {
+          const hint = hintComp ? (t.compensated ? "（提示：需跨 G–B 补偿）" : "（提示：不需补偿）") : "";
+          const fbNote = p.fallbackUsed ? " · 本音程无第2形状，已回退唯一可用形状" : "";
+          const noPluck = !findRootFirst ? "直接弹目标音（不要弹响 R，只在眼里钉住它！）" : `大声念出「${p.iv}, ${t.label}」并在琴上弹响`;
+          cueEl.textContent = `Step 2：${noPluck}${hint}${fbNote}（答案已隐藏）`;
+          cueEl.className = "solo-cue" + (hintComp && t.compensated ? " comp" : "");
+        } else {
+          const compMsg = t.compensated
+            ? `跨 2–3 断层补偿（${t.comp > 0 ? "上行 +1 品" : "下行 -1 品"}）`
+            : "原型无补偿";
+          cueEl.textContent = `核对：${p.rootName} 的 ${p.iv}（${t.label}，${compMsg}）→ ${FB.STRING_LABELS[t.s]} 弦 ${t.f} 品（${targetNote}）`;
+          cueEl.className = "solo-cue" + (t.compensated ? " comp" : "");
+        }
+      }
+
+      if (fingerEl) {
+        if (showFingerTip && phase !== "root") {
+          fingerEl.style.display = "";
+          fingerEl.innerHTML = `🖐 指法防固化挑战（#25）：本次尝试 <strong>${p.rotFinger}</strong> 指 · 可换用：${p.fingers.join(" / ")}`;
+        } else {
+          fingerEl.style.display = "none";
+        }
+      }
+
+      if (actionBtn) {
+        if (phase === "root") actionBtn.textContent = "显示锚点 R 并进入 Step 2（空格）→";
+        else if (phase === "interval") actionBtn.textContent = "显示目标音核对答案（空格）→";
+        else actionBtn.textContent = "下一题（空格）→";
+      }
+
+      statsEl && (statsEl.textContent = `本轮已完成：${completed} 题 · 点击此卡片后可用空格推进`);
+
+      const markers = [];
+      const lines = [];
+      if (phase === "interval" || phase === "done") {
+        markers.push({ s: p.rStr, f: p.rFret, kind: "root", label: "R" });
+      }
+      if (phase === "done") {
+        markers.push({ s: t.s, f: t.f, kind: t.compensated ? "comp" : "ok", label: p.iv });
+        lines.push({ s1: p.rStr, f1: p.rFret, s2: t.s, f2: t.f, compensated: t.compensated });
+      }
+
+      FB.renderHorizontalFretboard(boardEl, {
+        minFret: 0,
+        maxFret: 15,
+        showGBBand: true,
+        zone: phase === "root" ? { strMin: p.rStr, strMax: p.rStr, fretMin: avoidOpen ? 1 : 0, fretMax: 15 } : null,
+        markers,
+        lines,
+      });
+    }
+
+    groupSel && groupSel.addEventListener("change", () => { group = groupSel.value; pickPrompt(); render(); });
+    rootModeSel && rootModeSel.addEventListener("change", () => { rootMode = rootModeSel.value; pickPrompt(); render(); });
+    rootSel && rootSel.addEventListener("change", () => { rootPc = Number(rootSel.value); pickPrompt(); render(); });
+    shapeSel && shapeSel.addEventListener("change", () => { shapeConstraint = shapeSel.value; pickPrompt(); render(); });
+    strOrderSel && strOrderSel.addEventListener("change", () => { strOrder = strOrderSel.value; stringSeqIdx = 0; pickPrompt(); render(); });
+    findRootSel && findRootSel.addEventListener("change", () => { findRootFirst = findRootSel.value === "on"; phase = findRootFirst ? "root" : "interval"; render(); });
+    hintCompChk && hintCompChk.addEventListener("change", () => { hintComp = hintCompChk.checked; render(); });
+    fingerChk && fingerChk.addEventListener("change", () => { showFingerTip = fingerChk.checked; render(); });
+    avoidOpenChk && avoidOpenChk.addEventListener("change", () => { avoidOpen = avoidOpenChk.checked; pickPrompt(); render(); });
+    randRootBtn && randRootBtn.addEventListener("click", () => {
+      rootPc = Math.floor(Math.random() * 12);
+      if (rootSel) rootSel.value = String(rootPc);
+      pickPrompt();
+      render();
+    });
+    actionBtn && actionBtn.addEventListener("click", advanceByUser);
+    skipBtn && skipBtn.addEventListener("click", () => { pickPrompt(); render(); if (pacer.isRunning()) pacer.restartCycle(); });
+    hearBtn && hearBtn.addEventListener("click", () => {
+      if (!curPrompt) return;
+      const rMidi = FB.STRING_OPEN_MIDI[curPrompt.rStr] + curPrompt.rFret;
+      const tMidi = FB.STRING_OPEN_MIDI[curPrompt.target.s] + curPrompt.target.f;
+      if (findRootFirst) {
+        playMidiTone(rMidi, 0, 0.5);
+        playMidiTone(tMidi, 0.48, 0.72);
+      } else {
+        playMidiTone(tMidi, 0, 0.75);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && !["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(e.target.tagName)) {
+        if (activeTrainerEl === el) {
+          e.preventDefault();
+          advanceByUser();
+        }
+      }
+    });
+
+    pickPrompt();
+    render();
+  }
+
+  /* ------------------------------------------------------------------
+   * 5. Real-Time Arpeggio Builder Trainer (Chapter 5 — Sec 7, #27-#36)
+   *    Two modes:
+   *      - "chain": 1-octave arpeggio from R/3/5/7 (Forward/Reverse) & starting finger 1-4
+   *      - "flex":  Pathway flexibility drill (#34/#35), exhausting Asc1/Asc2/Desc1/Desc2 from R
+   *    Strict no-spoiler step-by-step reveal!
+   * ------------------------------------------------------------------ */
+  function initArpeggioTrainer(el) {
+    if (!activeTrainerEl) activeTrainerEl = el;
+    let mode = "chain"; // chain | flex
+    let chordType = "maj7";
+    let rootPc = 0; // C
+    let startSlot = "R"; // R | 3 | 5 | 7
+    let direction = "asc"; // asc | desc
+    let startFinger = 1; // 1..4
+    let showAllMap = false; // default FALSE (strict no-spoiler!)
+
+    let seqSteps = []; // array of step objects
+    let stepIdx = 0;
+    let revealedCount = 0; // how many notes revealed in current sequence (chain mode)
+    let flexRevealed = false;
+    let anchorRoot = null;
+    let completed = 0;
+
+    const modeSel = el.querySelector("[data-role='arp-mode']");
+    const chordSel = el.querySelector("[data-role='chord-type']");
+    const rootSel = el.querySelector("[data-role='root-note']");
+    const startSel = el.querySelector("[data-role='start-tone']");
+    const dirSel = el.querySelector("[data-role='direction']");
+    const fingerSel = el.querySelector("[data-role='start-finger']");
+    const showAllChk = el.querySelector("[data-role='show-all']");
+    const actionBtn = el.querySelector("[data-role='action']");
+    const resetBtn = el.querySelector("[data-role='reset']");
+    const hearBtn = el.querySelector("[data-role='hear']");
+
+    const contextEl = el.querySelector("[data-role='context']");
+    const badgesEl = el.querySelector("[data-role='badges']");
+    const cueEl = el.querySelector("[data-role='cue']");
+    const tipEl = el.querySelector("[data-role='chain-tip']");
+    const boardEl = el.querySelector("[data-role='board']");
+    const statsEl = el.querySelector("[data-role='stats']");
+
+    function findCandidatesForPc(pc, minFret = 1, maxFret = 15) {
+      const list = [];
+      for (let s = 0; s <= 5; s++) {
+        for (let f = minFret; f <= maxFret; f++) {
+          if ((FB.STRING_OPEN_MIDI[s] + f) % 12 === pc) {
+            list.push({ s, f, midi: FB.STRING_OPEN_MIDI[s] + f });
+          }
+        }
+      }
+      return list;
+    }
+
+    function pickBestNextPosition(prev, midi, preferLeft, preferRight) {
+      let best = null;
+      let bestScore = 1e9;
+      for (let s = 0; s <= 5; s++) {
+        const f = midi - FB.STRING_OPEN_MIDI[s];
+        if (f < 1 || f > 15) continue;
+        const df = f - prev.f;
+        const ds = s - prev.s;
+        let score = Math.abs(df) * 1.4 + Math.abs(ds) * 2.1;
+        if (Math.abs(ds) > 2) score += 20;
+        if (Math.abs(df) > 4) score += 8 + (Math.abs(df) - 4) * 3;
+        if (preferRight && df < -2) score += 3;
+        if (preferLeft && df > 2) score += 3;
+        if (s === prev.s && f === prev.f) score += 4;
+        if (score < bestScore) {
+          bestScore = score;
+          best = { s, f, midi };
+        }
+      }
+      return best;
+    }
+
+    function buildChainSequence() {
+      const def = CHORD_DEFS[chordType];
+      const degs = def.degrees;
+      const sIdx = Math.max(0, degs.findIndex((d) => d.slot === startSlot));
+      const isAsc = direction === "asc";
+
+      // Determine starting root anchor position based on starting finger (mirrors #28-#33)
+      // Pick low strings for asc, upper strings for desc
+      let startStr = isAsc ? (startFinger <= 2 ? 0 : 1) : (startFinger <= 2 ? 4 : 5);
+      let prefLo = startFinger === 1 ? 5 : startFinger === 2 ? 7 : startFinger === 3 ? 6 : 8;
+      if (isAsc && rootPc === 0 && startSlot === "R") {
+        // Classic C example from #28: 6E fret 8 (finger 2/4) or 5A fret 3 (finger 1)
+        if (startFinger === 1) { startStr = 1; prefLo = 2; }
+        else if (startFinger === 2) { startStr = 0; prefLo = 7; }
+        else if (startFinger === 3) { startStr = 0; prefLo = 7; }
+        else { startStr = 0; prefLo = 7; }
+      }
+      const startDeg = degs[sIdx];
+      const startPc = (rootPc + startDeg.semis) % 12;
+      let startFret = findRootFretOnString(startStr, startPc, prefLo, prefLo + 4);
+      if (startFret < 1) startFret = findRootFretOnString(isAsc ? 1 : 4, startPc, 2, 12);
+      const startPos = { s: startStr, f: startFret, midi: FB.STRING_OPEN_MIDI[startStr] + startFret };
+
+      // Build ordered 5-note MIDI sequence across 1 octave
+      const items = [];
+      for (let k = 0; k < 5; k++) {
+        const dIdx = isAsc ? (sIdx + k) % 4 : (sIdx - k + 8) % 4;
+        const deg = degs[dIdx];
+        let midi;
+        if (k === 0) {
+          midi = startPos.midi;
+        } else {
+          const prevMidi = items[k - 1].midi;
+          let delta = (deg.semis - (prevMidi - rootPc + 120) % 12 + 12) % 12;
+          if (isAsc) {
+            midi = prevMidi + (delta === 0 ? 12 : delta);
+          } else {
+            const down = (12 - delta) % 12;
+            midi = prevMidi - (down === 0 ? 12 : down);
+          }
+        }
+        items.push({ deg, midi });
+      }
+
+      // Compute playable fret positions with slight finger bias
+      const preferRight = startFinger === 1;
+      const preferLeft = startFinger === 4;
+      const placed = [];
+      items.forEach((it, idx) => {
+        if (idx === 0) {
+          placed.push({ ...startPos, deg: it.deg });
+        } else {
+          const next = pickBestNextPosition(placed[idx - 1], it.midi, preferLeft, preferRight);
+          if (next) placed.push({ ...next, deg: it.deg });
+          else {
+            // fallback octave shift
+            const alt = findCandidatesForPc(it.midi % 12, 1, 15).sort((a, b) => Math.abs(a.f - placed[idx - 1].f) - Math.abs(b.f - placed[idx - 1].f))[0];
+            placed.push({ ...alt, deg: it.deg });
+          }
+        }
+      });
+
+      // Pick primary visual Root anchor near the first/middle notes
+      const rootCands = findCandidatesForPc(rootPc, 1, 15);
+      const midF = placed.reduce((sum, p) => sum + p.f, 0) / placed.length;
+      const midS = placed.reduce((sum, p) => sum + p.s, 0) / placed.length;
+      rootCands.sort((a, b) => (Math.abs(a.f - midF) + Math.abs(a.s - midS) * 1.5) - (Math.abs(b.f - midF) + Math.abs(b.s - midS) * 1.5));
+      anchorRoot = rootCands[0];
+
+      // Annotate each note with shape relation from nearest Root anchor!
+      seqSteps = placed.map((p, idx) => {
+        if (p.deg.iv === "R") {
+          return {
+            ...p,
+            idx,
+            iv: "R",
+            shapeLabel: idx === 0 ? `起点根音（${startFinger} 指起手）` : "到达高/低八度根音 R（切换锚点）",
+            anchor: p,
+            compensated: false,
+            comp: 0,
+          };
+        }
+        // Check nearest root to compute exact two-point shape label
+        let bestRel = null;
+        for (const r of rootCands) {
+          const hits = FB.computeShapeTargets(r.s, r.f, p.deg.iv, "all", 0, 15);
+          const match = hits.find((h) => h.s === p.s && h.f === p.f);
+          if (match) {
+            if (!bestRel || (r.s === anchorRoot.s && r.f === anchorRoot.f)) {
+              bestRel = { anchor: r, match };
+              if (r.s === anchorRoot.s && r.f === anchorRoot.f) break;
+            }
+          }
+        }
+        return {
+          ...p,
+          idx,
+          iv: p.deg.iv,
+          shapeLabel: bestRel ? bestRel.match.label : "就近连接",
+          anchor: bestRel ? bestRel.anchor : anchorRoot,
+          compensated: bestRel ? bestRel.match.compensated : false,
+          comp: bestRel ? bestRel.match.comp : 0,
+        };
+      });
+
+      // Keep the very first note's anchor as the displayed starting R if startSlot !== R
+      revealedCount = 0;
+      stepIdx = 0;
+    }
+
+    function buildFlexSequence() {
+      const def = CHORD_DEFS[chordType];
+      const ivs = direction === "asc"
+        ? def.degrees.slice(1).map((d) => d.iv)
+        : def.degrees.slice(1).reverse().map((d) => d.iv);
+
+      // Anchor on low E (or high e for descending)
+      const rStr = direction === "asc" ? 0 : 5;
+      let rFret = findRootFretOnString(rStr, rootPc, 3, 11);
+      if (rFret < 1) rFret = findRootFretOnString(direction === "asc" ? 1 : 4, rootPc, 3, 11);
+      anchorRoot = { s: rStr, f: rFret, midi: FB.STRING_OPEN_MIDI[rStr] + rFret };
+
+      const list = [];
+      ivs.forEach((iv) => {
+        const targets = FB.computeShapeTargets(anchorRoot.s, anchorRoot.f, iv, "all", 1, 15)
+          .filter((t) => t.dir === direction);
+        targets.forEach((t) => {
+          list.push({
+            s: t.s,
+            f: t.f,
+            midi: FB.STRING_OPEN_MIDI[t.s] + t.f,
+            iv,
+            shapeLabel: t.label,
+            anchor: anchorRoot,
+            compensated: t.compensated,
+            comp: t.comp,
+          });
+        });
+      });
+
+      // If few shapes on chosen outer string, also add one octave-shifted root anchor so learner gets full flexibility set (#34)
+      const nextStr = direction === "asc" ? 2 : 3;
+      const rFret2 = findRootFretOnString(nextStr, rootPc, Math.max(1, rFret - 1), Math.min(13, rFret + 4));
+      if (rFret2 >= 1) {
+        const a2 = { s: nextStr, f: rFret2, midi: FB.STRING_OPEN_MIDI[nextStr] + rFret2 };
+        ivs.forEach((iv) => {
+          const targets = FB.computeShapeTargets(a2.s, a2.f, iv, "all", 1, 15).filter((t) => t.dir === direction);
+          targets.forEach((t) => {
+            list.push({
+              s: t.s,
+              f: t.f,
+              midi: FB.STRING_OPEN_MIDI[t.s] + t.f,
+              iv,
+              shapeLabel: t.label,
+              anchor: a2,
+              compensated: t.compensated,
+              comp: t.comp,
+            });
+          });
+        });
+      }
+
+      seqSteps = list;
+      stepIdx = 0;
+      flexRevealed = false;
+    }
+
+    function rebuild() {
+      if (mode === "chain") buildChainSequence();
+      else buildFlexSequence();
+    }
+
+    const pacer = createBeatPacer(el, {
+      onRevealBeat: () => {
+        if (mode === "chain") {
+          if (revealedCount < seqSteps.length) {
+            revealedCount++;
+            render();
+          }
+        } else if (!flexRevealed) {
+          flexRevealed = true;
+          completed++;
+          render();
+        }
+      },
+      onCycleEnd: () => {
+        if (mode === "chain") {
+          if (revealedCount >= seqSteps.length) {
+            completed++;
+            revealedCount = 1;
+          } else {
+            revealedCount = Math.min(seqSteps.length, revealedCount + 1);
+          }
+          render();
+        } else {
+          stepIdx = (stepIdx + 1) % seqSteps.length;
+          flexRevealed = false;
+          render();
+        }
+      },
+    });
+
+    function advanceByUser() {
+      if (mode === "chain") {
+        if (revealedCount < seqSteps.length) {
+          revealedCount++;
+          if (revealedCount === seqSteps.length) completed++;
+          render();
+        } else {
+          revealedCount = 0;
+          render();
+        }
+      } else {
+        if (!flexRevealed) {
+          flexRevealed = true;
+          completed++;
+          render();
+        } else {
+          stepIdx = (stepIdx + 1) % seqSteps.length;
+          flexRevealed = false;
+          render();
+        }
+      }
+      if (pacer.isRunning()) pacer.restartCycle();
+    }
+
+    function render() {
+      const def = CHORD_DEFS[chordType];
+      const rootName = NOTE_NAMES[rootPc];
+      const isChain = mode === "chain";
+
+      if (startSel) startSel.style.display = isChain ? "" : "none";
+      if (fingerSel) fingerSel.style.display = isChain ? "" : "none";
+
+      if (isChain) {
+        const dirText = direction === "asc" ? "Forward 上行" : "Reverse 下行";
+        contextEl && (contextEl.textContent = `${rootName}${def.suffix} · ${startSlot}→${startSlot}（${dirText}）· ${startFinger} 指起手`);
+
+        // Step badges
+        if (badgesEl) {
+          badgesEl.innerHTML = "";
+          seqSteps.forEach((st, i) => {
+            const b = document.createElement("div");
+            let cls = "solo-badge ";
+            if (showAllMap || i < revealedCount) cls += i === revealedCount - 1 && !showAllMap ? "hit" : "done";
+            else if (i === revealedCount) cls += "active";
+            else cls += "pending";
+            b.className = cls;
+            const sub = (showAllMap || i < revealedCount) ? `${FB.STRING_LABELS[st.s]}·${st.f}` : (i === revealedCount ? "找此音" : "待练");
+            b.innerHTML = `${st.iv}<small>${sub}</small>`;
+            badgesEl.appendChild(b);
+          });
+        }
+
+        const nextStep = seqSteps[Math.min(revealedCount, seqSteps.length - 1)];
+        const prevStep = revealedCount > 0 ? seqSteps[revealedCount - 1] : null;
+        if (cueEl) {
+          if (showAllMap) {
+            cueEl.textContent = `路线总览：已显示 ${rootName}${def.suffix} 全部 5 音及参考锚点 R。关闭上方「查看完整路线图」即可防剧透考核。`;
+            cueEl.className = "solo-cue";
+          } else if (revealedCount === 0) {
+            const rHint = startSlot === "R" ? `在 ${FB.STRING_LABELS[nextStep.s]} 弦附近找到根音 ${rootName}，准备 ${startFinger} 指起手` : `眼睛盯住蓝色锚点 R（不拨弦！），直接寻找起始音 ${nextStep.iv}（${nextStep.shapeLabel}）`;
+            cueEl.textContent = `准备开始：${rHint}`;
+            cueEl.className = "solo-cue";
+          } else if (revealedCount < seqSteps.length) {
+            const compTxt = prevStep.compensated ? `（需补偿 ${prevStep.comp > 0 ? "+1" : "-1"}）` : "";
+            cueEl.textContent = `已揭晓第 ${revealedCount} 音：${prevStep.iv}（${FB.STRING_LABELS[prevStep.s]}弦${prevStep.f}品 ${compTxt}）→ 下一步找：${nextStep.iv}`;
+            cueEl.className = "solo-cue" + (prevStep.compensated ? " comp" : "");
+          } else {
+            cueEl.textContent = `✅ 本条单八度琶音完成！按空格重新隐藏重练，或切换起手手指/起点音。`;
+            cueEl.className = "solo-cue";
+          }
+        }
+
+        if (tipEl) {
+          const tips = {
+            "R": "串联秘诀（#28）：1 指起步的 R→R 往往落在 2 指，紧接着无缝接 2 指起步的 R→R（落到 4 指）！始终锚定起步 R，不重复拨弦。",
+            "3": "关键突破（#30）：这是第一次「不先弹根音」！心里钉住 R，到达末尾高八度 3 时，立刻把视觉锚点切换到上方新的 R。",
+            "5": "多路线（#32）：因为 5 度有 2 个上行形状（Asc 1/2），每个手指都能衍生出 2 条不同指型路径，短练防脑累！",
+            "7": "双重视角秘诀（#33）：大七度既能看作上方根音左侧 1 品（Desc 1），也能看作下方根音的 Asc 1！",
+          };
+          tipEl.textContent = tips[startSlot] || "";
+        }
+
+        if (actionBtn) {
+          actionBtn.textContent = revealedCount >= seqSteps.length ? "隐藏并重练此条（空格）" : `揭晓第 ${revealedCount + 1} / ${seqSteps.length} 音（空格）→`;
+        }
+
+        // Markers: always show anchorRoot subtly when startSlot !== "R", plus revealed notes
+        const markers = [];
+        const lines = [];
+        const limit = showAllMap ? seqSteps.length : revealedCount;
+        if (anchorRoot && (startSlot !== "R" || limit === 0)) {
+          markers.push({ s: anchorRoot.s, f: anchorRoot.f, kind: "root", label: "R" });
+        }
+        for (let i = 0; i < limit; i++) {
+          const st = seqSteps[i];
+          const isAnchor = st.iv === "R";
+          markers.push({
+            s: st.s,
+            f: st.f,
+            kind: isAnchor ? "root" : st.compensated ? "comp" : "ok",
+            label: `${st.iv}`,
+          });
+          if (i > 0) {
+            lines.push({ s1: seqSteps[i - 1].s, f1: seqSteps[i - 1].f, s2: st.s, f2: st.f, compensated: st.compensated });
+          }
+        }
+        // Highlight anchor lines when all shown
+        if (showAllMap) {
+          seqSteps.forEach((st) => {
+            if (st.iv !== "R" && st.anchor) {
+              lines.push({ s1: st.anchor.s, f1: st.anchor.f, s2: st.s, f2: st.f, compensated: st.compensated });
+            }
+          });
+        }
+
+        statsEl && (statsEl.textContent = `已完成完整琶音：${completed} 条 · 提醒：F/G/C 各练熟后切换 Min7 / Dom7 / m7b5（#36）`);
+
+        FB.renderHorizontalFretboard(boardEl, {
+          minFret: 0,
+          maxFret: 15,
+          showGBBand: true,
+          markers,
+          lines,
+        });
+      } else {
+        // Flexibility mode (#34 / #35)
+        const st = seqSteps[stepIdx % seqSteps.length];
+        if (!st) return;
+        const dirText = direction === "asc" ? "上行穷尽（#34）" : "下行穷尽（#35）";
+        contextEl && (contextEl.textContent = `${rootName}${def.suffix} · 路径灵活性练习（${dirText}）· 第 ${(stepIdx % seqSteps.length) + 1} / ${seqSteps.length} 步`);
+
+        if (badgesEl) {
+          badgesEl.innerHTML = "";
+          const b1 = document.createElement("div");
+          b1.className = "solo-badge done";
+          b1.innerHTML = `R<small>每次回 R</small>`;
+          const b2 = document.createElement("div");
+          b2.className = "solo-badge " + (flexRevealed ? "hit" : "active");
+          b2.innerHTML = `${st.iv}<small>${st.shapeLabel.split(" ")[0]}</small>`;
+          badgesEl.appendChild(b1);
+          badgesEl.appendChild(b2);
+        }
+
+        if (cueEl) {
+          const isShown = showAllMap || flexRevealed;
+          if (!isShown) {
+            cueEl.textContent = `从蓝色锚点 R 出发，弹响「${st.iv} · ${st.shapeLabel}」（答案已隐藏，顺带听辨音程色彩！）`;
+            cueEl.className = "solo-cue";
+          } else {
+            const compTxt = st.compensated ? ` · 跨 G–B 补偿（${st.comp > 0 ? "+1" : "-1"} 品）` : " · 无补偿";
+            cueEl.textContent = `核对：${st.shapeLabel}${compTxt} → ${FB.STRING_LABELS[st.s]} 弦 ${st.f} 品（${FB.noteNameAt(st.s, st.f)}）`;
+            cueEl.className = "solo-cue" + (st.compensated ? " comp" : "");
+          }
+        }
+        if (tipEl) {
+          tipEl.textContent = "训练重点（#34–#35）：每次弹完必须回到根音 R，再去找下一个形状！把每个音程的 Asc 1/2 或 Desc 1/2 全部榨干。";
+        }
+        if (actionBtn) {
+          actionBtn.textContent = flexRevealed ? "下一组形状（空格）→" : "显示目标位置核对（空格）→";
+        }
+
+        const markers = [{ s: st.anchor.s, f: st.anchor.f, kind: "root", label: "R" }];
+        const lines = [];
+        if (showAllMap || flexRevealed) {
+          markers.push({ s: st.s, f: st.f, kind: st.compensated ? "comp" : "ok", label: st.iv });
+          lines.push({ s1: st.anchor.s, f1: st.anchor.f, s2: st.s, f2: st.f, compensated: st.compensated });
+        }
+
+        statsEl && (statsEl.textContent = `已完成形状核对：${completed} 次`);
+
+        FB.renderHorizontalFretboard(boardEl, {
+          minFret: 0,
+          maxFret: 15,
+          showGBBand: true,
+          markers,
+          lines,
+        });
+      }
+    }
+
+    modeSel && modeSel.addEventListener("change", () => { mode = modeSel.value; rebuild(); render(); });
+    chordSel && chordSel.addEventListener("change", () => { chordType = chordSel.value; rebuild(); render(); });
+    rootSel && rootSel.addEventListener("change", () => { rootPc = Number(rootSel.value); rebuild(); render(); });
+    startSel && startSel.addEventListener("change", () => { startSlot = startSel.value; rebuild(); render(); });
+    dirSel && dirSel.addEventListener("change", () => { direction = dirSel.value; rebuild(); render(); });
+    fingerSel && fingerSel.addEventListener("change", () => { startFinger = Number(fingerSel.value); rebuild(); render(); });
+    showAllChk && showAllChk.addEventListener("change", () => { showAllMap = showAllChk.checked; render(); });
+    actionBtn && actionBtn.addEventListener("click", advanceByUser);
+    resetBtn && resetBtn.addEventListener("click", () => { revealedCount = 0; stepIdx = 0; flexRevealed = false; render(); });
+    hearBtn && hearBtn.addEventListener("click", () => {
+      if (mode === "chain") {
+        seqSteps.forEach((st, i) => playMidiTone(st.midi, i * 0.36, 0.45));
+      } else {
+        const st = seqSteps[stepIdx % seqSteps.length];
+        if (!st) return;
+        playMidiTone(st.anchor.midi, 0, 0.45);
+        playMidiTone(st.midi, 0.42, 0.65);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && !["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(e.target.tagName)) {
+        if (activeTrainerEl === el) {
+          e.preventDefault();
+          advanceByUser();
+        }
+      }
+    });
+
+    rebuild();
+    render();
+  }
+
+  /* ------------------------------------------------------------------
+   * 6. Chord Changes Tone Trainer (Chapter 6 — Sec 8, #37-#45)
+   *    Mirrors Solo's Changes Trainer progression:
+   *      - static chord type + random root (Randomize Key on Repeat: ON)
+   *      - Autumn Leaves (G minor standard skeleton) / ii-V-I / custom
+   *      - 1 / 2 / 3 / 4 chord tones + Forward / Reverse / Random order
+   *      - 3-string x 5-fret zone limitation (#40) or full fretboard (#45)
+   *      - Direction constraint (#45: all descending / all ascending)
+   *    STRICT NO-SPOILER before reveal!
+   * ------------------------------------------------------------------ */
+  function initChangesChordToneTrainer(el) {
+    if (!activeTrainerEl) activeTrainerEl = el;
+
+    const PROGRESSIONS = {
+      autumn: "Cm7 F7 Bbmaj7 Ebmaj7 Am7b5 D7 Gm7 Gm7 Am7b5 D7 Gm7 G7 Cm7 F7 Bbmaj7 Ebmaj7 Am7b5 D7 Gm7 Gb7 Fm7 E7 Am7b5 D7 Gm7 Gm7",
+      "ii-v-i": "Cm7 F7 Bbmaj7 Bbmaj7 Am7b5 D7 Gm7 Gm7 Dm7 G7 Cmaj7 Cmaj7",
+      custom: "Cm7 F7 Bbmaj7 Ebmaj7 Am7b5 D7 Gm7",
+    };
+
+    const LEVEL_SLOTS = {
+      "1-R": ["R"],
+      "1-3": ["3"],
+      "1-5": ["5"],
+      "1-7": ["7"],
+      "2-R3": ["R", "3"],
+      "2-37": ["3", "7"],
+      "2-R7": ["R", "7"],
+      "2-57": ["5", "7"],
+      "3-R35": ["R", "3", "5"],
+      "3-357": ["3", "5", "7"],
+      "4-all": ["R", "3", "5", "7"],
+    };
+
+    let source = "static-min7"; // static-maj7 | static-min7 | static-dom7 | static-m7b5 | autumn | ii-v-i | custom
+    let levelKey = "2-37";
+    let ivOrder = "rand"; // fwd | rev | rand
+    let zoneMode = "zone"; // zone | wide | all
+    let zoneSet = 0; // 0: EAD, 1: ADG, 2: DGB, 3: GBe
+    let zoneStart = 3; // 3-7 frets
+    let dirLimit = "any"; // any | asc | desc
+
+    let chords = [];
+    let chordIdx = 0;
+    let currentChord = null;
+    let currentDegrees = [];
+    let revealed = false;
+    let rounds = 0;
+
+    const sourceSel = el.querySelector("[data-role='source']");
+    const levelSel = el.querySelector("[data-role='level']");
+    const orderSel = el.querySelector("[data-role='iv-order']");
+    const zoneModeSel = el.querySelector("[data-role='zone-mode']");
+    const zoneSetSel = el.querySelector("[data-role='zone-set']");
+    const zoneFretSel = el.querySelector("[data-role='zone-fret']");
+    const dirLimitSel = el.querySelector("[data-role='dir-limit']");
+    const customWrap = el.querySelector("[data-role='custom-wrap']");
+    const customInput = el.querySelector("[data-role='custom-input']");
+    const applyCustomBtn = el.querySelector("[data-role='apply-custom']");
+    const actionBtn = el.querySelector("[data-role='action']");
+    const skipBtn = el.querySelector("[data-role='next']");
+    const resetBtn = el.querySelector("[data-role='reset']");
+    const hearBtn = el.querySelector("[data-role='hear']");
+
+    const stripEl = el.querySelector("[data-role='strip']");
+    const chordNameEl = el.querySelector("[data-role='chord-name']");
+    const degBadgesEl = el.querySelector("[data-role='deg-badges']");
+    const cueEl = el.querySelector("[data-role='cue']");
+    const boardEl = el.querySelector("[data-role='board']");
+    const statsEl = el.querySelector("[data-role='stats']");
+
+    function getBounds() {
+      const names = ["6E-5A-4D", "5A-4D-3G", "4D-3G-2B", "3G-2B-1e"];
+      if (zoneMode === "zone") {
+        return { strMin: zoneSet, strMax: zoneSet + 2, fretMin: zoneStart, fretMax: zoneStart + 4, label: `限制区：${names[zoneSet]} 弦（${zoneStart}–${zoneStart + 4} 品）` };
+      }
+      if (zoneMode === "wide") {
+        return { strMin: 0, strMax: 5, fretMin: zoneStart, fretMax: zoneStart + 5, label: `全 6 弦窗口（${zoneStart}–${zoneStart + 5} 品）` };
+      }
+      return { strMin: 0, strMax: 5, fretMin: 0, fretMax: 15, label: "解除限制 · 全指板（0–15 品）" };
+    }
+
+    function pickNextChord() {
+      if (source.startsWith("static-")) {
+        const type = source.replace("static-", "");
+        const prevPc = currentChord ? currentChord.rootPc : -1;
+        let pc = Math.floor(Math.random() * 12);
+        if (pc === prevPc) pc = (pc + 5) % 12;
+        const rootName = displayRootLabel(pc, true);
+        currentChord = {
+          rootPc: pc,
+          rootName,
+          type,
+          label: rootName + CHORD_DEFS[type].suffix,
+        };
+        rounds++;
+      } else {
+        if (!chords.length) {
+          chords = (PROGRESSIONS[source] || PROGRESSIONS.autumn).split(/\s+/).map(parseChordSymbol).filter(Boolean);
+        }
+        const c = chords[chordIdx % chords.length];
+        const type = detectChordType(c.quality);
+        currentChord = {
+          rootPc: c.rootPc,
+          rootName: NOTE_NAMES[c.rootPc],
+          type,
+          label: c.raw,
+        };
+      }
+
+      const slots = LEVEL_SLOTS[levelKey] || ["R", "3", "5", "7"];
+      const def = CHORD_DEFS[currentChord.type];
+      let list = slots.map((sl) => def.degrees.find((d) => d.slot === sl)).filter(Boolean);
+      if (ivOrder === "rev") list = list.slice().reverse();
+      else if (ivOrder === "rand" && list.length > 1) list = shuffleArr(list);
+      currentDegrees = list;
+      revealed = false;
+    }
+
+    function stepChord() {
+      if (!source.startsWith("static-")) {
+        chordIdx++;
+        if (chordIdx >= chords.length) { chordIdx = 0; rounds++; }
+      }
+      pickNextChord();
+      render();
+    }
+
+    const pacer = createBeatPacer(el, {
+      onRevealBeat: () => {
+        if (!revealed) { revealed = true; render(); }
+      },
+      onCycleEnd: () => {
+        stepChord();
+      },
+    });
+
+    function advanceByUser() {
+      if (!revealed) {
+        revealed = true;
+        render();
+      } else {
+        stepChord();
+        if (pacer.isRunning()) pacer.restartCycle();
+      }
+    }
+
+    function solvePositions(bounds) {
+      // Find root anchor(s) inside bounds, or nearest root outside bounds
+      const rootHits = [];
+      for (let s = 0; s <= 5; s++) {
+        for (let f = 0; f <= 15; f++) {
+          if ((FB.STRING_OPEN_MIDI[s] + f) % 12 === currentChord.rootPc) {
+            const inside = s >= bounds.strMin && s <= bounds.strMax && f >= bounds.fretMin && f <= bounds.fretMax;
+            rootHits.push({ s, f, inside });
+          }
+        }
+      }
+      const cS = (bounds.strMin + bounds.strMax) / 2;
+      const cF = (bounds.fretMin + bounds.fretMax) / 2;
+      rootHits.sort((a, b) => {
+        if (a.inside !== b.inside) return a.inside ? -1 : 1;
+        return (Math.abs(a.s - cS) * 1.4 + Math.abs(a.f - cF)) - (Math.abs(b.s - cS) * 1.4 + Math.abs(b.f - cF));
+      });
+      const anchor = rootHits[0];
+
+      // For each target degree, find playable target(s) in bounds matching dirLimit via two-point shape from anchor (or fallback inside bounds)
+      const solved = [];
+      currentDegrees.forEach((deg, i) => {
+        if (deg.iv === "R") {
+          solved.push({ s: anchor.s, f: anchor.f, iv: "R", label: "根音 R", order: i + 1, compensated: false, inZone: anchor.inside });
+          return;
+        }
+        let chosen = null;
+        for (const r of rootHits) {
+          const hits = FB.computeShapeTargets(r.s, r.f, deg.iv, "all", bounds.fretMin, bounds.fretMax)
+            .filter((h) => h.s >= bounds.strMin && h.s <= bounds.strMax)
+            .filter((h) => dirLimit === "any" || h.dir === dirLimit);
+          if (hits.length) {
+            const h = hits[0];
+            chosen = { s: h.s, f: h.f, iv: deg.iv, label: h.label, order: i + 1, compensated: h.compensated, comp: h.comp, fromAnchor: r, inZone: true };
+            if (r.s === anchor.s && r.f === anchor.f) break;
+          }
+        }
+        if (!chosen) {
+          // Relax dirLimit only for display explanation if no note fits strict dir inside small box
+          const pc = (currentChord.rootPc + deg.semis) % 12;
+          for (let s = bounds.strMin; s <= bounds.strMax && !chosen; s++) {
+            for (let f = bounds.fretMin; f <= bounds.fretMax && !chosen; f++) {
+              if ((FB.STRING_OPEN_MIDI[s] + f) % 12 === pc) {
+                chosen = { s, f, iv: deg.iv, label: "区内最近音", order: i + 1, compensated: false, fromAnchor: anchor, inZone: true };
+              }
+            }
+          }
+        }
+        if (chosen) solved.push(chosen);
+      });
+
+      return { anchor, solved };
+    }
+
+    function render() {
+      if (!currentChord) pickNextChord();
+      const b = getBounds();
+      const isStatic = source.startsWith("static-");
+      if (zoneSetSel) zoneSetSel.style.display = zoneMode === "zone" ? "" : "none";
+      if (zoneFretSel) zoneFretSel.style.display = zoneMode === "all" ? "none" : "";
+      if (customWrap) customWrap.style.display = source === "custom" ? "flex" : "none";
+
+      if (stripEl) {
+        if (isStatic) {
+          stripEl.style.display = "none";
+        } else {
+          stripEl.style.display = "flex";
+          stripEl.innerHTML = "";
+          chords.forEach((c, i) => {
+            const sp = document.createElement("span");
+            sp.className = "chord-chip" + (i === chordIdx ? " current" : i < chordIdx ? " done" : "");
+            sp.textContent = c.raw;
+            stripEl.appendChild(sp);
+          });
+        }
+      }
+
+      chordNameEl && (chordNameEl.textContent = currentChord.label);
+
+      if (degBadgesEl) {
+        degBadgesEl.innerHTML = "";
+        currentDegrees.forEach((d, i) => {
+          const sp = document.createElement("div");
+          sp.className = "solo-badge " + (revealed ? "hit" : "active");
+          sp.innerHTML = `${d.iv}<small>${revealed ? "已揭晓" : "第 " + (i + 1) + " 音"}</small>`;
+          degBadgesEl.appendChild(sp);
+        });
+      }
+
+      const markers = [];
+      const lines = [];
+      if (revealed) {
+        const { anchor, solved } = solvePositions(b);
+        if (anchor && !solved.some((x) => x.iv === "R" && x.s === anchor.s && x.f === anchor.f)) {
+          markers.push({ s: anchor.s, f: anchor.f, kind: "root", label: "R" });
+        }
+        solved.forEach((st) => {
+          const existing = markers.find((m) => m.s === st.s && m.f === st.f);
+          if (!existing) {
+            markers.push({
+              s: st.s,
+              f: st.f,
+              kind: st.iv === "R" ? "root" : st.compensated ? "comp" : "ok",
+              label: st.iv,
+            });
+          }
+          if (st.fromAnchor) {
+            lines.push({ s1: st.fromAnchor.s, f1: st.fromAnchor.f, s2: st.s, f2: st.f, compensated: st.compensated });
+          }
+        });
+        const detail = solved.map((st) => `${st.iv}(${FB.STRING_LABELS[st.s]}${st.f}品·${st.label}${st.compensated ? "·补偿" : ""})`).join(" → ");
+        cueEl && (cueEl.textContent = `参考解（锚点 R：${FB.STRING_LABELS[anchor.s]}${anchor.f}品）：${detail}`);
+        cueEl && (cueEl.className = "solo-cue" + (solved.some((x) => x.compensated) ? " comp" : ""));
+      } else {
+        const noPluck = !currentDegrees.some((d) => d.iv === "R") ? "不要弹响根音 R，只在脑中锚定它！" : "先锚定根音 R，再按顺序找出全部目标音！";
+        const dirTxt = dirLimit === "asc" ? " · 限制：仅上行形状" : dirLimit === "desc" ? " · 限制：仅下行形状" : "";
+        cueEl && (cueEl.textContent = `${b.label}${dirTxt} · ${noPluck}（答案已隐藏）`);
+        cueEl && (cueEl.className = "solo-cue");
+      }
+
+      if (actionBtn) actionBtn.textContent = revealed ? "下一个和弦（空格）→" : "显示参考解（空格）";
+      statsEl && (statsEl.textContent = isStatic ? `随机换根音模式 · 第 ${rounds} 题 · 建议自限 5–10 分钟` : `第 ${chordIdx + 1}/${chords.length} 小节 · 已完成 ${rounds} 遍`);
+
+      FB.renderHorizontalFretboard(boardEl, {
+        minFret: 0,
+        maxFret: 15,
+        zone: zoneMode === "all" ? null : b,
+        showGBBand: true,
+        markers,
+        lines,
+      });
+    }
+
+    sourceSel && sourceSel.addEventListener("change", () => {
+      source = sourceSel.value;
+      chordIdx = 0; rounds = 0;
+      chords = source.startsWith("static-") ? [] : (PROGRESSIONS[source] || PROGRESSIONS.autumn).split(/\s+/).map(parseChordSymbol).filter(Boolean);
+      pickNextChord();
+      render();
+    });
+    levelSel && levelSel.addEventListener("change", () => { levelKey = levelSel.value; pickNextChord(); render(); });
+    orderSel && orderSel.addEventListener("change", () => { ivOrder = orderSel.value; pickNextChord(); render(); });
+    zoneModeSel && zoneModeSel.addEventListener("change", () => { zoneMode = zoneModeSel.value; revealed = false; render(); });
+    zoneSetSel && zoneSetSel.addEventListener("change", () => { zoneSet = Number(zoneSetSel.value); revealed = false; render(); });
+    zoneFretSel && zoneFretSel.addEventListener("change", () => { zoneStart = Number(zoneFretSel.value); revealed = false; render(); });
+    dirLimitSel && dirLimitSel.addEventListener("change", () => { dirLimit = dirLimitSel.value; revealed = false; render(); });
+    applyCustomBtn && applyCustomBtn.addEventListener("click", () => {
+      const parsed = (customInput.value || "").split(/[\s|,]+/).map(parseChordSymbol).filter(Boolean);
+      if (parsed.length) { chords = parsed; chordIdx = 0; rounds = 0; pickNextChord(); render(); }
+    });
+    actionBtn && actionBtn.addEventListener("click", advanceByUser);
+    skipBtn && skipBtn.addEventListener("click", () => { stepChord(); if (pacer.isRunning()) pacer.restartCycle(); });
+    resetBtn && resetBtn.addEventListener("click", () => { chordIdx = 0; rounds = 0; pickNextChord(); render(); });
+    hearBtn && hearBtn.addEventListener("click", () => {
+      if (!currentChord) return;
+      const baseMidi = 48 + ((currentChord.rootPc - 0 + 12) % 12);
+      currentDegrees.forEach((d, i) => playMidiTone(baseMidi + d.semis, i * 0.28, 0.7));
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && !["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(e.target.tagName)) {
+        if (activeTrainerEl === el) {
+          e.preventDefault();
+          advanceByUser();
+        }
+      }
+    });
+
+    pickNextChord();
+    render();
+  }
+
   global.SoloWebTrainer = {
     initWebNotesTrainer,
     initWebChangesTrainer,
     initWebIntervalsTrainer,
+    initMultiIntervalsTrainer,
+    initArpeggioTrainer,
+    initChangesChordToneTrainer,
   };
 })(window);
