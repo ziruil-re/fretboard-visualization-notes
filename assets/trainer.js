@@ -699,7 +699,7 @@
 
       contextEl && (contextEl.textContent =
         `当前弦：${strLabel} 弦 · 根音：${rootName} · 第 ${stepIdx + 1} / ${steps.length} 步` +
-        (drillMode === "ordered" ? "（Core Drill 六弦顺序）" : "（随机抽题）")
+        (drillMode === "ordered" ? "（按 6→1 弦顺序）" : "（随机抽题）")
       );
 
       if (rootBadge) {
