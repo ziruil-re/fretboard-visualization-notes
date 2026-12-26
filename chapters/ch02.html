@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第 2 章：根音锚点定位 · 终极指板可视化</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <div class="mobile-topbar">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">2P</span>
+      <span>第 2 章</span>
+    </a>
+    <button class="menu-btn" id="menuBtn" type="button">目录</button>
+  </div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <a class="brand" href="../index.html">
+          <span class="brand-mark">2P</span>
+          <span>终极指板可视化</span>
+        </a>
+        <div class="sidebar-sub">两点可视化系统 · 个人学习笔记</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-group-label">总览</div>
+        <a class="nav-link" href="../index.html"><span>课程地图与进度</span></a>
+        <div class="nav-group-label">第一阶段 · 基础锚点</div>
+        <a class="nav-link" href="ch01.html"><span>1. 导学与两点原理</span><span class="nav-badge done">已上线</span></a>
+        <a class="nav-link active" href="ch02.html"><span>2. 根音锚点定位</span><span class="nav-badge done">已上线</span></a>
+        <div class="nav-group-label">第二阶段 · 和弦音与过和弦</div>
+        <a class="nav-link" href="ch03.html"><span>3. 基础和弦音形状库</span><span class="nav-badge done">已上线</span></a>
+        <span class="nav-link disabled"><span>4. 训练与内化技巧</span><span class="nav-badge">待整理</span></span>
+        <span class="nav-link disabled"><span>5. 实时构建琶音</span><span class="nav-badge">待整理</span></span>
+        <span class="nav-link disabled"><span>6. 过和弦实战</span><span class="nav-badge">待整理</span></span>
+        <div class="nav-group-label">第三阶段 · 延伸音与音阶</div>
+        <span class="nav-link disabled"><span>7. 自然延伸音形状</span><span class="nav-badge">待整理</span></span>
+        <span class="nav-link disabled"><span>8. 实时构建音阶</span><span class="nav-badge">待整理</span></span>
+        <span class="nav-link disabled"><span>9. 半音阶补完</span><span class="nav-badge">待整理</span></span>
+        <div class="nav-group-label">第四阶段 · 综合与速查</div>
+        <span class="nav-link disabled"><span>10. 综合整合实战</span><span class="nav-badge">待整理</span></span>
+        <span class="nav-link disabled"><span>附录 · 形状与公式速查</span><span class="nav-badge">待整理</span></span>
+      </nav>
+      <div class="sidebar-foot">
+        <button class="theme-btn" id="themeToggle" type="button">🌙 切换深色模式</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+        <div class="eyebrow">第 2 章 · 对应原课 Section 3</div>
+        <h1>根音锚点定位</h1>
+        <p class="lead">快速找到根音是整套两点系统的基石——<strong>但不要等根音完全背熟才进入第 3 章</strong>，边学形状边练根音效率更高。</p>
+
+        <div class="progress-wrap" data-progress-scope="page" data-total="5">
+          <div class="progress-label">本章完成 0 / 5 项</div>
+          <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
+        </div>
+
+        <h2>📺 对应原视频目录（4 节 / 18.7 分钟）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>编号</th><th>视频主题</th><th>时长</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>#7</td><td>Intro: The Importance Of Root Notes（为什么根音是基石）</td><td>1:27</td></tr>
+              <tr><td>#8</td><td>Finding Root Notes On Single Strings（单弦找根音）</td><td>4:43</td></tr>
+              <tr><td>#9</td><td>Finding Root Notes Using Limitation Exercises（限制区域练习法）</td><td>6:04</td></tr>
+              <tr><td>#10</td><td>Finding Root Notes Using the Changes Trainer（在和弦进行中找根音）</td><td>6:26</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>🎯 交互式根音定位自测器</h2>
+        <p class="lead" style="margin-bottom: 12px;">没有打开 Solo App 时，可以直接拿这个小工具配合吉他做 5 分钟热身。</p>
+
+        <div class="lab-panel" id="rootTrainer">
+          <div class="quiz-prompt">
+            <div>
+              <div class="quiz-big">目标音：<span data-role="target-note">G</span></div>
+              <div style="font-size:13px; color:var(--text-muted);" data-role="target-scope">限制区：6E-5A-4D 弦（1–5 品）</div>
+            </div>
+            <div class="ctrl-group">
+              <button type="button" class="chip-btn primary" data-role="reveal">显示答案</button>
+              <button type="button" class="chip-btn" data-role="next">🎲 随机下一个音</button>
+            </div>
+          </div>
+
+          <div class="lab-controls">
+            <div class="ctrl-group">
+              <span class="ctrl-label">模式：</span>
+              <select class="ctrl-select" data-role="mode">
+                <option value="zone" selected>相邻 3 弦 × 5 品限制区</option>
+                <option value="single">单弦（1–12 品）</option>
+                <option value="all">全指板（0–15 品）</option>
+              </select>
+            </div>
+            <select class="ctrl-select" data-role="single-str" style="display:none;">
+              <option value="0">6E 弦</option>
+              <option value="1">5A 弦</option>
+              <option value="2">4D 弦</option>
+              <option value="3">3G 弦</option>
+              <option value="4">2B 弦</option>
+              <option value="5">1e 弦</option>
+            </select>
+            <select class="ctrl-select" data-role="zone-set">
+              <option value="0">6E - 5A - 4D 弦</option>
+              <option value="1">5A - 4D - 3G 弦</option>
+              <option value="2">4D - 3G - 2B 弦</option>
+              <option value="3">3G - 2B - 1e 弦</option>
+            </select>
+            <select class="ctrl-select" data-role="zone-fret">
+              <option value="1">1–5 品</option>
+              <option value="3">3–7 品</option>
+              <option value="5">5–9 品</option>
+              <option value="7">7–11 品</option>
+              <option value="8">8–12 品</option>
+            </select>
+          </div>
+
+          <div class="fretboard-scroll"><div data-role="board"></div></div>
+          <div class="shape-info" data-role="status"></div>
+        </div>
+
+        <h2>🏋️ 对应练习（3 组递进训练）</h2>
+
+        <div class="card">
+          <h3 style="margin-top:0;">练习 1：单弦找根音（Single Strings）</h3>
+          <p style="font-size:14px; margin-bottom:8px;"><strong>Solo App 设置：</strong><code>Notes Trainer</code> → 时长 <code>5 mins</code> → <code>Practice Suggestions: OFF</code> → <code>Show Fretboard: ON</code></p>
+          <ol style="font-size:14px; margin:0; padding-left:20px;">
+            <li>先从 <strong>低音 E 弦（1–12 品）</strong>开始，找屏幕上提示的每一个根音。</li>
+            <li>观察指板图一段时间后，把提示指板<strong>滑出屏幕隐藏</strong>，凭记忆独立再找一遍。</li>
+            <li>慢下来、求准不求快；熟练后依次移到 A、D、G、B、高音 e 弦重复同样流程。</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">练习 2：三弦五品限制区（Limitation Zone）</h3>
+          <p style="font-size:14px; margin-bottom:8px;"><strong>核心规则：</strong>把注意力锁死在<strong>任意相邻 3 根弦 × 5 个品格</strong>的“小窗口”里，比如 <code>EAD 弦 + 1–5 品</code>。</p>
+          <ol style="font-size:14px; margin:0; padding-left:20px;">
+            <li>先开启 <code>Show Fretboard</code> 对照确认该窗口内所有音的位置。</li>
+            <li>随后隐藏指板图，只在该窗口内回答提示的随机根音。</li>
+            <li>逐步<strong>纵向切换弦组</strong>（EAD → ADG → DGB → GBe）或<strong>横向移动把位</strong>（1–5 → 5–9 → 8–12 品）。</li>
+            <li>进阶可打开 <code>Practice Suggestions</code>，让 App 随机给你分配限制区。</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">练习 3：Changes Trainer 实战找根音</h3>
+          <p style="font-size:14px; margin-bottom:8px;"><strong>Solo App 设置：</strong><code>Changes Trainer</code> → 曲目选 <code>26-2</code> → Level 选 <code>Root</code> → <code>Interval Order: Forward</code> → <code>Repeat: OFF</code></p>
+          <ol style="font-size:14px; margin:0; padding-left:20px;">
+            <li>结合练习 1（单弦）或练习 2（3 弦 5 品区）的限制条件，跟随和弦进行逐个找出每个和弦的根音。</li>
+            <li>放慢节奏，优先保证“不靠猜、直接落在正确品格”。</li>
+            <li><strong>经常换调（Change Key）</strong>：避免死记某一首歌的固定位置图案，强迫大脑真正按音名检索。</li>
+          </ol>
+        </div>
+
+        <div class="callout ok">
+          <strong>通关提醒：</strong>你不需要做到“盲找 12 个调零延迟”才继续。只要你已经理解怎么在单弦和 3 弦 5 品区定位根音，并且开始每天热身练 5 分钟，就可以直接进入第 3 章！
+        </div>
+
+        <h2>✅ 本章练习打卡清单</h2>
+        <ul class="checklist">
+          <li class="check-item">
+            <input type="checkbox" data-check-id="ch02:1" />
+            <div class="check-body">
+              <div class="check-title">6E / 5A 弦 1–12 品单弦找音（隐藏指板图）</div>
+              <div class="check-note">能不看参考图，稳定找出所有自然音与常见升降音（如 Bb、Eb、F#、Ab）。</div>
+            </div>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-check-id="ch02:2" />
+            <div class="check-body">
+              <div class="check-title">4D / 3G / 2B 弦 1–12 品单弦找音</div>
+              <div class="check-note">特别是 3G 和 2B 弦，很多吉他手这里最薄弱，多花两轮 5 分钟。</div>
+            </div>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-check-id="ch02:3" />
+            <div class="check-body">
+              <div class="check-title">完成至少 2 个“3 弦 × 5 品”窗口练习</div>
+              <div class="check-note">例如 EAD 1–5 品 和 DGB 5–9 品，在隐藏提示的情况下顺畅完成 5 分钟。</div>
+            </div>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-check-id="ch02:4" />
+            <div class="check-body">
+              <div class="check-title">用 Changes Trainer 完整走一遍 26-2（Root 级）</div>
+              <div class="check-note">使用单弦或 3 弦 5 品限制，完整找出每个和弦的根音。</div>
+            </div>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-check-id="ch02:5" />
+            <div class="check-body">
+              <div class="check-title">换一个非默认调重复 26-2</div>
+              <div class="check-note">验证自己是在“找音名”，而不是背固定品格肌肉记忆。</div>
+            </div>
+          </li>
+        </ul>
+
+        <div class="pager">
+          <a class="pager-link" href="ch01.html">
+            <span class="pager-sub">上一章</span>
+            <span class="pager-title">← 第 1 章：导学与两点原理</span>
+          </a>
+          <a class="pager-link right" href="ch03.html">
+            <span class="pager-sub">下一章</span>
+            <span class="pager-title">第 3 章：基础和弦音形状库 →</span>
+          </a>
+        </div>
+
+        <footer class="site-footer">
+          个人学习笔记 · 第 2 章整理自课程 Section 3 的摘要与练习指引，配以自制根音自测小工具。
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/app.js"></script>
+  <script src="../assets/fretboard.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      FretboardApp.initRootTrainer(document.getElementById("rootTrainer"));
+    });
+  </script>
+</body>
+</html>

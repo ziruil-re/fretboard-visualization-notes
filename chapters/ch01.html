@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第 1 章：导学与两点可视化原理 · 终极指板可视化</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <div class="mobile-topbar">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark">2P</span>
+      <span>第 1 章</span>
+    </a>
+    <button class="menu-btn" id="menuBtn" type="button">目录</button>
+  </div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <a class="brand" href="../index.html">
+          <span class="brand-mark">2P</span>
+          <span>终极指板可视化</span>
+        </a>
+        <div class="sidebar-sub">两点可视化系统 · 个人学习笔记</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-group-label">总览</div>
+        <a class="nav-link" href="../index.html"><span>课程地图与进度</span></a>
+        <div class="nav-group-label">第一阶段 · 基础锚点</div>
+        <a class="nav-link active" href="ch01.html"><span>1. 导学与两点原理</span><span class="nav-badge done">已上线</span></a>
+        <a class="nav-link" href="ch02.html"><span>2. 根音锚点定位</span><span class="nav-badge done">已上线</span></a>
+        <div class="nav-group-label">第二阶段 · 和弦音与过和弦</div>
+        <a class="nav-link" href="ch03.html"><span>3. 基础和弦音形状库</span><span class="nav-badge done">已上线</span></a>
+        <span class="nav-link disabled"><span>4. 训练与内化技巧</span><span class="nav-badge">待整理</span></span>
+        <span class="nav-link disabled"><span>5. 实时构建琶音</span><span class="nav-badge">待整理</span></span>
+        <span class="nav-link disabled"><span>6. 过和弦实战</span><span class="nav-badge">待整理</span></span>
+        <div class="nav-group-label">第三阶段 · 延伸音与音阶</div>
+        <span class="nav-link disabled"><span>7. 自然延伸音形状</span><span class="nav-badge">待整理</span></span>
+        <span class="nav-link disabled"><span>8. 实时构建音阶</span><span class="nav-badge">待整理</span></span>
+        <span class="nav-link disabled"><span>9. 半音阶补完</span><span class="nav-badge">待整理</span></span>
+        <div class="nav-group-label">第四阶段 · 综合与速查</div>
+        <span class="nav-link disabled"><span>10. 综合整合实战</span><span class="nav-badge">待整理</span></span>
+        <span class="nav-link disabled"><span>附录 · 形状与公式速查</span><span class="nav-badge">待整理</span></span>
+      </nav>
+      <div class="sidebar-foot">
+        <button class="theme-btn" id="themeToggle" type="button">🌙 切换深色模式</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+        <div class="eyebrow">第 1 章 · 对应原课 Section 1 + Section 2</div>
+        <h1>导学与两点可视化原理</h1>
+        <p class="lead">这一章不急着练很多音型，而是先建立整套课程最核心的心智模型：<strong>只以最近的根音为锚点，在一个八度内用两点视线定位任意音程功能。</strong></p>
+
+        <div class="progress-wrap" data-progress-scope="page" data-total="4">
+          <div class="progress-label">本章完成 0 / 4 项</div>
+          <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
+        </div>
+
+        <h2>📺 对应原视频目录（6 节 / 27.9 分钟）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>编号</th><th>原课章节</th><th>视频主题</th><th>时长</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>#1</td><td>Sec 1</td><td>Hello, Welcome &amp; Thank You（开场）</td><td>0:30</td></tr>
+              <tr><td>#2</td><td>Sec 1</td><td>What Are We Going To Learn?（课程路线总览）</td><td>1:07</td></tr>
+              <tr><td>#3</td><td>Sec 1</td><td>What You Need To Know（前置要求：音高识别校准 &amp; 音程功能概念）</td><td>0:36</td></tr>
+              <tr><td>#4</td><td>Sec 1</td><td>How To Get The Most Out Of This Course（学习策略）</td><td>0:46</td></tr>
+              <tr><td>#5</td><td>Sec 2</td><td><strong>What Is The Two-Point Visualization System?</strong>（核心原理）</td><td>13:39</td></tr>
+              <tr><td>#6</td><td>Sec 2</td><td><strong>Why Is This System So Powerful?</strong>（对比优势）</td><td>11:16</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>🧠 核心知识点</h2>
+
+        <h3>1. 什么是两点可视化系统（Two-Point System）？</h3>
+        <div class="card">
+          <p style="margin-top:0;">把吉他指板上的任何和弦、音阶或琶音，拆成最简单的<strong>两点关系</strong>：</p>
+          <ul style="margin-bottom:0;">
+            <li><strong>第一点（锚点）</strong>：最近的<strong>根音 R</strong>。你在指板上移动时，始终围绕离你手最近的那一个根音观察。</li>
+            <li><strong>第二点（目标）</strong>：你想找的<strong>音程功能（Intervallic Function）</strong>，例如 <code>3</code>、<code>b3</code>、<code>5</code>、<code>7</code>、<code>b7</code>、<code>9</code> 等。两点之间是一条固定“视线（line-of-sight）”。</li>
+            <li><strong>双方向、单八度</strong>：你可以从根音<strong>上行（往高音）</strong>或<strong>下行（往低音）</strong>找目标音，但永远只需要想象<strong>上下各一个八度</strong>以内的小区域。</li>
+          </ul>
+        </div>
+
+        <h3>2. 为什么它比传统大指型高效？</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>维度</th><th>传统方法（CAGED / 3NPS 大把位框）</th><th>两点可视化系统</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>记忆量</strong></td>
+                <td>每种音阶/和弦/琶音都要单独背一套跨多八度指型，动辄几百上千个图形</td>
+                <td><strong>有限的 48 个小型两点形状</strong>，进入肌肉记忆后可任意组合</td>
+              </tr>
+              <tr>
+                <td><strong>跨语境复用</strong></td>
+                <td>小调五声、Dorian、和声小调往往被当成互不相关的框</td>
+                <td>学会一个上行 <code>b3</code> 形状，即可同时复用到五声、Dorian、Aeolian、旋律/和声小调、半减七等无数场景</td>
+              </tr>
+              <tr>
+                <td><strong>听觉与沟通</strong></td>
+                <td>容易变成“按框上下爬”，不知道自己弹的是几度音</td>
+                <td>天然和乐手通用语言对齐（如“从 Cmin9 的 <code>b3</code> 起步，上行到 <code>b7</code> 再滑到 <code>9</code>”）</td>
+              </tr>
+              <tr>
+                <td><strong>换把自由度</strong></td>
+                <td>容易被锁死在固定把位盒子里</td>
+                <td>以最近根音为锚点，指板任意角落都能实时拼出目标音</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>3. 交互演示：同一个两点形状如何跨场景复用</h3>
+        <div class="lab-panel" id="reuseDemo">
+          <div class="lab-controls">
+            <span class="ctrl-label">切换和声语境：</span>
+            <button type="button" class="chip-btn active" data-device="mPent">小调五声</button>
+            <button type="button" class="chip-btn" data-device="dorian">Dorian</button>
+            <button type="button" class="chip-btn" data-device="aeolian">自然小调</button>
+            <button type="button" class="chip-btn" data-device="min7">Min7 琶音</button>
+            <button type="button" class="chip-btn" data-device="m7b5">m7b5</button>
+          </div>
+          <div class="fretboard-scroll"><div data-role="board"></div></div>
+          <div class="legend-row">
+            <span><span class="legend-dot root"></span>根音锚点 R（示例：5A 弦 5 品 D）</span>
+            <span><span class="legend-dot" style="background:var(--ok);"></span>复用的同一形状：b3（上行 2）</span>
+            <span><span class="legend-dot tone"></span>该语境的其他骨干音</span>
+          </div>
+          <div class="shape-info" data-role="note"></div>
+        </div>
+
+        <h3>4. 课程路线与前置准备</h3>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">三大训练工具的分工</h3>
+            <ul style="font-size:14px; margin-bottom:0;">
+              <li><strong>Root Note Trainer</strong>：练全指板快速定位根音（地基）。</li>
+              <li><strong>Intervals Trainer</strong>：练针对根音找两点音程形状。</li>
+              <li><strong>Changes Trainer</strong>：练在真实和弦进行中勾勒和声。</li>
+              <li><strong>Scale Trainer</strong>：练用两点形状实时构建音阶。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">练前必读提醒</h3>
+            <ul style="font-size:14px; margin-bottom:0;">
+              <li>若使用 Solo App，先完成<strong>音高检测校准</strong>（注意琴的音准与麦克风拾音距离）。</li>
+              <li>先搞清楚“音程功能 / 和弦公式”的基本含义（如 <code>1-b3-5-b7</code>）。</li>
+              <li><strong>短时高频 + 勤休息</strong>：指板可视化永远可以精进，没有“练完”那一天。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout warn">
+          <strong>重要心态提醒：</strong>Solo 与两点可视化解决的是“<strong>看见指板</strong>”这一项单一能力。想成为真正会即兴的乐手，必须同时并行练习：<strong>节奏律动（Time feel）、乐句词汇、技术基本功、扒谱转录、听觉训练和基础乐理</strong>。
+        </div>
+
+        <h2>✅ 本章准备与自检清单</h2>
+        <ul class="checklist">
+          <li class="check-item">
+            <input type="checkbox" data-check-id="ch01:1" />
+            <div class="check-body">
+              <div class="check-title">理解“音程功能”概念</div>
+              <div class="check-note">能口头说出 Maj7（1-3-5-7）、Min7（1-b3-5-b7）、Dom7（1-3-5-b7）、m7b5（1-b3-b5-b7）的音程公式。</div>
+            </div>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-check-id="ch01:2" />
+            <div class="check-body">
+              <div class="check-title">能用一句话解释两点可视化</div>
+              <div class="check-note">不再执着于大把位音阶框，接受“最近根音锚点 + 单八度两点视线”的思考方式。</div>
+            </div>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-check-id="ch01:3" />
+            <div class="check-body">
+              <div class="check-title">校准练习环境（调音 &amp; 拾音）</div>
+              <div class="check-note">确认吉他标准调音（E-A-D-G-B-e），若使用 Solo App 已完成音高识别校准。</div>
+            </div>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-check-id="ch01:4" />
+            <div class="check-body">
+              <div class="check-title">设定本章以外的并行练习时间</div>
+              <div class="check-note">为节奏、乐句、听觉/扒谱预留固定时间，保持均衡训练。</div>
+            </div>
+          </li>
+        </ul>
+
+        <div class="pager">
+          <a class="pager-link" href="../index.html">
+            <span class="pager-sub">返回</span>
+            <span class="pager-title">← 课程总地图</span>
+          </a>
+          <a class="pager-link right" href="ch02.html">
+            <span class="pager-sub">下一章</span>
+            <span class="pager-title">第 2 章：根音锚点定位 →</span>
+          </a>
+        </div>
+
+        <footer class="site-footer">
+          个人学习笔记 · 第 1 章整理自课程 Section 1–2 的核心概念与摘要，配以自制交互式 SVG 图解。
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/app.js"></script>
+  <script src="../assets/fretboard.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      FretboardApp.initReuseDemo(document.getElementById("reuseDemo"));
+    });
+  </script>
+</body>
+</html>

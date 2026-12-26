@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>终极指板可视化 · 两点系统学习笔记与练习</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="mobile-topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">2P</span>
+      <span>终极指板可视化</span>
+    </a>
+    <button class="menu-btn" id="menuBtn" type="button">目录</button>
+  </div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <a class="brand" href="index.html">
+          <span class="brand-mark">2P</span>
+          <span>终极指板可视化</span>
+        </a>
+        <div class="sidebar-sub">两点可视化系统 · 个人学习笔记</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-group-label">总览</div>
+        <a class="nav-link active" href="index.html"><span>课程地图与进度</span></a>
+
+        <div class="nav-group-label">第一阶段 · 基础锚点</div>
+        <a class="nav-link" href="chapters/ch01.html"><span>1. 导学与两点原理</span><span class="nav-badge done">已上线</span></a>
+        <a class="nav-link" href="chapters/ch02.html"><span>2. 根音锚点定位</span><span class="nav-badge done">已上线</span></a>
+
+        <div class="nav-group-label">第二阶段 · 和弦音与过和弦</div>
+        <a class="nav-link" href="chapters/ch03.html"><span>3. 基础和弦音形状库</span><span class="nav-badge done">已上线</span></a>
+        <span class="nav-link disabled"><span>4. 训练与内化技巧</span><span class="nav-badge">待整理</span></span>
+        <span class="nav-link disabled"><span>5. 实时构建琶音</span><span class="nav-badge">待整理</span></span>
+        <span class="nav-link disabled"><span>6. 过和弦实战</span><span class="nav-badge">待整理</span></span>
+
+        <div class="nav-group-label">第三阶段 · 延伸音与音阶</div>
+        <span class="nav-link disabled"><span>7. 自然延伸音形状</span><span class="nav-badge">待整理</span></span>
+        <span class="nav-link disabled"><span>8. 实时构建音阶</span><span class="nav-badge">待整理</span></span>
+        <span class="nav-link disabled"><span>9. 半音阶补完</span><span class="nav-badge">待整理</span></span>
+
+        <div class="nav-group-label">第四阶段 · 综合与速查</div>
+        <span class="nav-link disabled"><span>10. 综合整合实战</span><span class="nav-badge">待整理</span></span>
+        <span class="nav-link disabled"><span>附录 · 形状与公式速查</span><span class="nav-badge">待整理</span></span>
+      </nav>
+      <div class="sidebar-foot">
+        <button class="theme-btn" id="themeToggle" type="button">🌙 切换深色模式</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+        <section class="hero">
+          <div class="eyebrow">🎸 Solo Fretboard Visualization · 学习站样板</div>
+          <h1>终极指板可视化：两点系统分章笔记与练习</h1>
+          <p class="lead">
+            把一套 5.2 小时（72 节视频 + 34 份 PDF）的吉他指板可视化课程，拆解为 <strong>10 章 + 1 份速查附录</strong>，配合纯乐理引擎实时计算的交互式指板图与练习打卡清单。目前已完成 <strong>第 1–3 章</strong> 供预览。
+          </p>
+          <div class="meta-row">
+            <span class="pill ok">✅ 第 1–3 章已上线（含交互工具）</span>
+            <span class="pill">规划：10 章 + 1 附录</span>
+            <span class="pill">适配手机 / iPad 谱架</span>
+            <span class="pill">进度自动保存在本机浏览器</span>
+          </div>
+        </section>
+
+        <div class="progress-wrap" data-progress-scope="all" data-total="17">
+          <div class="progress-label">已完成 0 / 17 项练习（0%）</div>
+          <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
+          <a class="chip-btn primary" href="chapters/ch01.html">从第 1 章开始 →</a>
+        </div>
+
+        <h2>🗺️ 完整课程地图（10 章 + 1 附录）</h2>
+        <p class="lead" style="margin-bottom: 16px;">点击第 1–3 章即可查看知识点、交互式指板图和对应练习；确认样式和粒度满意后，再继续补齐第 4–10 章与附录。</p>
+
+        <div class="grid-2">
+          <a class="chapter-card" href="chapters/ch01.html">
+            <div class="chapter-num"><span>第 1 章 · Sec 1 + Sec 2</span><span class="nav-badge done">已上线</span></div>
+            <div class="chapter-title">导学与两点可视化原理</div>
+            <p class="chapter-desc">建立“根音锚点 + 单八度视线”的心智模型，理解它为何比 CAGED / 3NPS 更高效。</p>
+            <div class="chapter-meta">6 节视频 · 27.9 min · 含形状复用交互演示</div>
+          </a>
+
+          <a class="chapter-card" href="chapters/ch02.html">
+            <div class="chapter-num"><span>第 2 章 · Sec 3</span><span class="nav-badge done">已上线</span></div>
+            <div class="chapter-title">根音锚点定位</div>
+            <p class="chapter-desc">单弦定位、三弦五品限制区、Changes Trainer 实战找根音——不追求全背熟再推进。</p>
+            <div class="chapter-meta">4 节视频 · 18.7 min · 含根音自测小工具</div>
+          </a>
+
+          <a class="chapter-card" href="chapters/ch03.html">
+            <div class="chapter-num"><span>第 3 章 · Sec 4</span><span class="nav-badge done">已上线</span></div>
+            <div class="chapter-title">基础和弦音形状库</div>
+            <p class="chapter-desc">掌握 3、5、7、b3、b5、b7 全部基础形状、跨 G/B 弦调弦补偿规律与 Core Drill 练法。</p>
+            <div class="chapter-meta">8 节视频 · 45.9 min · 含交互式两点形状实验室</div>
+          </a>
+
+          <div class="chapter-card planned">
+            <div class="chapter-num"><span>第 4 章 · Sec 5 + Sec 6</span><span class="nav-badge">待整理</span></div>
+            <div class="chapter-title">基础和弦音巩固与内化技巧</div>
+            <p class="chapter-desc">固定/随机根音训练 + 下行形状优势、同形多指法、非根音起步策略。</p>
+            <div class="chapter-meta">8 节视频 · 23.6 min</div>
+          </div>
+
+          <div class="chapter-card planned">
+            <div class="chapter-num"><span>第 5 章 · Sec 7</span><span class="nav-badge">待整理</span></div>
+            <div class="chapter-title">实时构建琶音</div>
+            <p class="chapter-desc">从 R、3、5、7 任意音出发的上/下行琶音路径，以及多种七和弦类型切换。</p>
+            <div class="chapter-meta">10 节视频 · 37.0 min</div>
+          </div>
+
+          <div class="chapter-card planned">
+            <div class="chapter-num"><span>第 6 章 · Sec 8</span><span class="nav-badge">待整理</span></div>
+            <div class="chapter-title">过和弦实战（Autumn Leaves）</div>
+            <p class="chapter-desc">通过指板限制，从单音逐步叠加到 4 个和弦音随机，最后解除限制自由连接。</p>
+            <div class="chapter-meta">9 节视频 · 33.5 min</div>
+          </div>
+
+          <div class="chapter-card planned">
+            <div class="chapter-num"><span>第 7 章 · Sec 9</span><span class="nav-badge">待整理</span></div>
+            <div class="chapter-title">自然延伸音形状（2/9, 4/11, 6/13）</div>
+            <p class="chapter-desc">把调内音阶音与延伸音并入两点可视化蓝图，完成自然大调音程拼图。</p>
+            <div class="chapter-meta">4 节视频 · 15.5 min</div>
+          </div>
+
+          <div class="chapter-card planned">
+            <div class="chapter-num"><span>第 8 章 · Sec 10</span><span class="nav-badge">待整理</span></div>
+            <div class="chapter-title">实时构建音阶</div>
+            <p class="chapter-desc">告别死背音阶框，用两点形状实时从任意手指、任意起止音构建音阶。</p>
+            <div class="chapter-meta">10 节视频 · 45.4 min</div>
+          </div>
+
+          <div class="chapter-card planned">
+            <div class="chapter-num"><span>第 9 章 · Sec 11</span><span class="nav-badge">待整理</span></div>
+            <div class="chapter-title">半音阶补完（b2/#2/#4/#5/b6/bb7）</div>
+            <p class="chapter-desc">掌握同形不同和弦语境，补齐全套 12 半音与八度形状。</p>
+            <div class="chapter-meta">7 节视频 · 26.1 min</div>
+          </div>
+
+          <div class="chapter-card planned">
+            <div class="chapter-num"><span>第 10 章 · Sec 12 + Sec 13</span><span class="nav-badge">待整理</span></div>
+            <div class="chapter-title">综合整合实战（Beautiful Love）</div>
+            <p class="chapter-desc">深度运用 Intervals / Scale / Changes 三大训练器、声部连接与旋律结构层级。</p>
+            <div class="chapter-meta">6 节视频 · 39.6 min</div>
+          </div>
+
+          <div class="chapter-card planned" style="grid-column: 1 / -1;">
+            <div class="chapter-num"><span>附录 · Sec 14</span><span class="nav-badge">待整理</span></div>
+            <div class="chapter-title">速查手册：全部两点形状总图 + 音阶/和弦公式索引 + 术语表</div>
+            <p class="chapter-desc">整合课程全部 48 个两点形状、Solo App 内置公式与常见术语，方便练琴时一键查表。</p>
+            <div class="chapter-meta">3 份参考 PDF · 计划转为可筛选交互速查表</div>
+          </div>
+        </div>
+
+        <h2>⚡ 使用建议</h2>
+        <div class="grid-3">
+          <div class="card">
+            <h3 style="margin-top:0;">短时高频</h3>
+            <p style="font-size:13.5px; color:var(--text-muted); margin:0;">每轮练习 5–10 分钟即可，勤休息。让大脑保持清醒比一次性硬刷 1 小时有效得多。</p>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">念出声来</h3>
+            <p style="font-size:13.5px; color:var(--text-muted); margin:0;">弹下每个音前先开口说出“音程 + 上/下行形状编号 + 是否补偿”，避免手指机械反射。</p>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">均衡推进</h3>
+            <p style="font-size:13.5px; color:var(--text-muted); margin:0;">可视化只是即兴拼图的一块，练习时别忘了同步搭配节奏律动、乐句词汇、扒谱和视奏/听觉。</p>
+          </div>
+        </div>
+
+        <footer class="site-footer">
+          个人学习笔记 · 所有文字说明与交互式 SVG 指板图均基于标准调弦乐理与课程概念原创制作，不包含原课程视频或受版权保护的 PDF / 截图。
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
