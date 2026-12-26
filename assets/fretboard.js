@@ -691,6 +691,15 @@
   }
 
   global.FretboardApp = {
+    NOTE_NAMES,
+    STRING_OPEN_MIDI,
+    STRING_LABELS,
+    SHAPES,
+    CHORD_PRESETS,
+    getCompOffset,
+    noteNameAt,
+    computeShapeTargets,
+    renderHorizontalFretboard,
     initShapeLab,
     initBasicShapeCards,
     initRootTrainer,

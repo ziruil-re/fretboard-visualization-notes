@@ -51,9 +51,9 @@
 
     <main class="main">
       <div class="container">
-        <div class="eyebrow">第 3 章 · 对应原课 Section 4（核心地基章）</div>
+        <div class="eyebrow">第 3 章 · 对应原课 Section 4（免 App 网页训练版）</div>
         <h1>基础和弦音形状库（3 / 5 / 7 / b3 / b5 / b7）</h1>
-        <p class="lead">这一章覆盖四大最常用七和弦（<strong>Maj7、Min7、Dom7、m7b5</strong>）所需的全部基础和弦音两点形状，以及标准调弦里最重要的<strong>跨 G–B 弦补偿规律</strong>。</p>
+        <p class="lead">覆盖四大最常用七和弦（<strong>Maj7、Min7、Dom7、m7b5</strong>）的全部基础和弦音两点形状与跨 G–B 弦补偿规律。本页已内置<strong>网页版 Core Drill 训练器</strong>，开启麦克风即可直接复刻 Solo App 的完整练习流程。</p>
 
         <div class="progress-wrap" data-progress-scope="page" data-total="8">
           <div class="progress-label">本章完成 0 / 8 项</div>
@@ -84,22 +84,114 @@
           <div class="card">
             <h3 style="margin-top:0;">1. 为什么是有限且可控的？</h3>
             <p style="font-size:14px; margin-bottom:0;">
-              整套两点系统总共只需要掌握 <strong>48 个小型两点形状</strong>。具体到每一个音程功能，在一个八度内<strong>最多只有 2 个上行 + 2 个下行</strong>核心形状，在各个八度不断重复。
+              整套两点系统总共只需掌握 <strong>48 个小型两点形状</strong>。每个音程功能在一个八度内<strong>最多只有 2 个上行 + 2 个下行</strong>核心形状，在各个八度不断重复。
             </p>
           </div>
           <div class="card" style="border-color: rgba(217, 119, 6, 0.45);">
             <h3 style="margin-top:0; color: var(--comp);">2. 跨 G–B 弦补偿口诀（必背！）</h3>
             <p style="font-size:14px; margin-bottom:0;">
-              标准调弦中 G→B 只有大三度（4 半音，比其他相邻弦少 1 半音）。任何跨越 <code>G–B</code> 边界（含 <code>D→B</code>、<code>G→1e</code>、<code>B→D</code>、<code>1e→G</code>）的形状：<br />
+              标准调弦中 G→B 只有 4 半音。任何跨越 <code>G–B</code> 边界（含 <code>D→B</code>、<code>G→1e</code>、<code>B→D</code>、<code>1e→G</code>）的形状：<br />
               • <strong>上行补偿</strong>：高音点往<strong>琴桥方向 +1 品</strong><br />
               • <strong>下行补偿</strong>：低音点往<strong>琴头方向 -1 品</strong>
             </p>
           </div>
         </div>
 
-        <h2>🧪 交互式两点形状实验室</h2>
+        <h2>🎙️ 网页版 Intervals Trainer（Core Drill 完整复刻）</h2>
         <p class="lead" style="margin-bottom: 12px;">
-          <strong>直接点击指板任意品格移动根音 R</strong>，切换单个音程或四种七和弦。引擎按真实 E-A-D-G-B-e 调弦计算，跨 G–B 弦补偿音会自动用<strong>琥珀色虚线环</strong>标出！
+          没有 Solo App 也能练！开启麦克风后：<strong>① 弹响根音 `1`（蓝 → 灰）→ ② 开口念出形状名（含“补偿”）并弹响目标音（蓝 → 绿，指板亮起核对）→ ③ 推进下一步</strong>。
+        </p>
+
+        <div class="trainer-shell" id="webIntervalsTrainer">
+          <div class="trainer-topbar">
+            <div>
+              <strong>Core Intervallic Function Drill 训练器</strong>
+              <div style="font-size:12.5px; color:var(--text-muted);">自动按 6E → 5A → 4D → 3G → 2B → 1e 顺序遍历所有可用形状与 G–B 补偿</div>
+            </div>
+            <div class="ctrl-group">
+              <button type="button" class="chip-btn" data-role="rand-root">🎲 随机根音</button>
+              <button type="button" class="chip-btn" data-role="prev">← 上一步</button>
+            </div>
+          </div>
+
+          <div class="mic-status-bar">
+            <span class="mic-dot" data-mic="dot"></span>
+            <button type="button" class="chip-btn primary" data-mic="toggle">🎙️ 开启麦克风拾音</button>
+            <span data-mic="text">开启后直接弹吉他，无需每次点键盘</span>
+            <div class="meter-bg"><div class="meter-fill" data-mic="meter"></div></div>
+            <span class="detected-pill" data-mic="detected">未开启</span>
+            <label style="font-size:12px; color:var(--text-muted); display:inline-flex; align-items:center; gap:5px;">
+              灵敏度
+              <input class="gate-slider" type="range" min="0.006" max="0.055" step="0.002" value="0.015" data-mic="gate" />
+            </label>
+          </div>
+          <div class="trainer-error" data-mic="error"></div>
+
+          <div class="lab-controls">
+            <div class="ctrl-group">
+              <span class="ctrl-label">音程：</span>
+              <select class="ctrl-select" data-role="interval">
+                <option value="3" selected>3（大三度）</option>
+                <option value="5">5（纯五度）</option>
+                <option value="7">7（大七度）</option>
+                <option value="b3">b3（小三度）</option>
+                <option value="b5">b5（减五度）</option>
+                <option value="b7">b7（小七度）</option>
+              </select>
+            </div>
+            <div class="ctrl-group">
+              <span class="ctrl-label">固定根音：</span>
+              <select class="ctrl-select" data-role="root-note">
+                <option value="0">C</option><option value="1">C# / Db</option><option value="2">D</option>
+                <option value="3">Eb</option><option value="4">E</option><option value="5">F</option>
+                <option value="6">F# / Gb</option><option value="7">G</option><option value="8">Ab</option>
+                <option value="9" selected>A</option><option value="10">Bb</option><option value="11">B</option>
+              </select>
+            </div>
+            <select class="ctrl-select" data-role="drill-mode">
+              <option value="ordered" selected>模式：Core Drill 六弦顺序</option>
+              <option value="free">模式：随机抽弦抽形状</option>
+            </select>
+            <select class="ctrl-select" data-role="find-root">
+              <option value="on" selected>Find Root First：开</option>
+              <option value="off">Find Root First：关</option>
+            </select>
+            <select class="ctrl-select" data-role="show-board">
+              <option value="reveal" selected>指板：弹对后显示</option>
+              <option value="always">指板：始终显示</option>
+            </select>
+            <select class="ctrl-select" data-role="advance">
+              <option value="tap" selected>推进：On Tap / 空格</option>
+              <option value="auto">推进：命中后自动</option>
+            </select>
+          </div>
+
+          <div class="solo-stage">
+            <div class="solo-context" data-role="context"></div>
+            <div class="solo-badges">
+              <div class="solo-badge active" data-role="root-badge">1<small>先弹 R</small></div>
+              <div class="solo-badge pending" data-role="iv-badge">3<small>上行 1</small></div>
+            </div>
+            <div class="solo-cue" data-role="cue"></div>
+            <div class="ctrl-group" style="justify-content:center; margin-top:12px;">
+              <button type="button" class="chip-btn" data-role="hear">🔊 试听 根音→目标音</button>
+              <button type="button" class="chip-btn primary" data-role="action">我已弹响根音 (Step 1) →</button>
+            </div>
+            <div class="trainer-stats" data-role="stats"></div>
+          </div>
+
+          <div class="fretboard-scroll"><div data-role="board"></div></div>
+          <div class="legend-row">
+            <span><span class="legend-dot root"></span>根音 R</span>
+            <span><span class="legend-dot" style="background:var(--ok);"></span>命中目标音（未补偿）</span>
+            <span><span class="legend-dot comp"></span>跨 G–B 弦补偿目标音</span>
+            <span style="color:var(--comp);">虚线 = G 与 B 弦分界线</span>
+          </div>
+        </div>
+
+        <h2>🧪 自由探索：交互式两点形状实验室</h2>
+        <p class="lead" style="margin-bottom: 12px;">
+          <strong>直接点击指板任意品格移动根音 R</strong>，自由观察任意音程或四大七和弦在标准调弦下的全部上行/下行形状与 G–B 补偿。
         </p>
 
         <div class="lab-panel" id="shapeLab">
@@ -141,7 +233,7 @@
 
         <h2>🃏 六大基础和弦音 · 环绕总览图（无补偿原型）</h2>
         <p style="font-size:14px; color:var(--text-muted); margin-top:-4px;">
-          与课程一致，此处先展示<strong>未跨 G–B 弦的原型形状</strong>。实际在 D、G、B、1e 弦练习补偿时，请用上面的交互实验室把根音点到对应弦上，亲自做脑内 +1 / -1 换算！
+          与课程一致，此处先展示<strong>未跨 G–B 弦的原型形状</strong>。练习补偿时直接用上方 Core Drill 训练器或自由实验室即可。
         </p>
         <div class="shape-card-grid" id="basicShapeCards"></div>
 
@@ -160,33 +252,9 @@
             </tbody>
           </table>
         </div>
-        <p style="font-size:12.5px; color:var(--text-muted); margin-top:-12px;">
-          说明：表中坐标按标准纯四度模型记（<code>+1 弦</code> 表示往更细/更高音弦移 1 根，<code>+1 品</code> 表示往琴桥方向移 1 品）。跨 G–B 弦时再按口诀补 <code>+1</code>（上行）或 <code>-1</code>（下行）。
-        </p>
-
-        <h2>🔁 核心训练法：Core Intervallic Function Drill</h2>
-        <p style="font-size:14px;">这套训练法会在后续第 7、9 章反复用到，建议今天就把流程固化成习惯：</p>
-        <div class="card">
-          <p style="font-size:14px; margin-top:0;"><strong>Solo App 设置：</strong><code>Intervals</code> 标签 → <code>Clear All</code> 后<strong>只勾选 1 个音程功能</strong> → <code>Root Note</code> 选一个固定根音（<strong>不要选 Random</strong>）→ 打开 <code>Find Root First</code> 与 <code>Show Fretboard</code> → <code>Advance to Next Note: On Tap</code>。</p>
-          <ol style="font-size:14px; margin-bottom:0; padding-left:20px;">
-            <li>先在 <strong>6E 弦</strong>找到并弹响该根音。</li>
-            <li><strong>开口大声念出</strong>将要弹的形状名，例如 <code>“3, ascending shape 1”</code>（强制大脑参与，拒绝肌肉盲弹）。</li>
-            <li>弹响该音程，查看屏幕上亮起的所有相关形状；轻点屏幕左侧进入下一个。</li>
-            <li>按固定顺序遍历该弦所有可用形状：<code>Asc 1 → Asc 2 → Desc 1 → Desc 2</code>（并非每个弦都有全部 4 个）。</li>
-            <li>依次下移到 <strong>5A → 4D → 3G → 2B → 1e</strong> 每根弦重复：
-              <ul style="margin:6px 0;">
-                <li><strong>4D 弦</strong>：上行跨 G→B 的形状需补偿</li>
-                <li><strong>3G 弦</strong>：上行跨 G→B、G→1e 的形状需补偿</li>
-                <li><strong>2B 弦</strong>：下行跨 B→G、B→D 的形状需补偿</li>
-                <li><strong>1e 弦</strong>：下行跨 1e→G 的形状需补偿</li>
-              </ul>
-            </li>
-            <li>凡是需要补偿的形状，<strong>大声加上“compensated / 补偿”</strong>再弹！</li>
-          </ol>
-        </div>
 
         <div class="callout">
-          <strong>一个实用细节：</strong>练完 <code>3</code> 之后，后面 <code>5 / 7 / b3 / b5 / b7</code> 的速度会越来越快——因为补偿逻辑是完全同一条规则。想更彻底，同一根弦上还可以把两个八度都各练一遍。
+          <strong>关于 Core Drill 的一个小细节：</strong>原课设计里，“大声念出形状名与是否补偿”是最关键的一步——否则哪怕用麦克风自动识别，也很容易变成手指瞎撞。建议每一步先开口念完再拨弦！
         </div>
 
         <h2>✅ 本章练习打卡清单（Core Drill 6 大基础音程）</h2>
@@ -202,7 +270,7 @@
             <input type="checkbox" data-check-id="ch03:2" />
             <div class="check-body">
               <div class="check-title">完成 Core Drill：大三度（3）全六弦</div>
-              <div class="check-note">念出形状名称与“compensated”，遍历 6E→1e 全部可用形状。</div>
+              <div class="check-note">念出形状名称与“补偿”，用训练器遍历 6E→1e 全部可用形状。</div>
             </div>
           </li>
           <li class="check-item">
@@ -261,16 +329,19 @@
         </div>
 
         <footer class="site-footer">
-          个人学习笔记 · 第 3 章整理自课程 Section 4 摘要与 Core Drill 流程；全部指板图由纯标准调弦乐理引擎实时生成。
+          个人学习笔记 · 第 3 章整理自课程 Section 4 配套 PDF；内置网页版 Core Drill 训练器采用 Web Audio API（YIN 音高检测）替代 Solo App。
         </footer>
       </div>
     </main>
   </div>
 
   <script src="../assets/app.js"></script>
+  <script src="../assets/pitch.js"></script>
   <script src="../assets/fretboard.js"></script>
+  <script src="../assets/trainer.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
+      SoloWebTrainer.initWebIntervalsTrainer(document.getElementById("webIntervalsTrainer"));
       FretboardApp.initShapeLab(document.getElementById("shapeLab"));
       FretboardApp.initBasicShapeCards(document.getElementById("basicShapeCards"));
     });
