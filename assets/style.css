@@ -1083,3 +1083,57 @@ select.ctrl-select {
   width: 90px;
   accent-color: var(--accent);
 }
+
+/* Timed Auto-Pacing Bar */
+.pace-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+
+.pace-progress-bg {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.pace-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--ok));
+  transition: width 0.08s linear;
+}
+
+.beat-dots {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.beat-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: transform 0.08s ease, background 0.08s ease;
+}
+
+.beat-dot.on {
+  background: var(--accent);
+  transform: scale(1.25);
+}
+
+.beat-dot.reveal {
+  background: var(--ok);
+  transform: scale(1.25);
+}

@@ -1,5 +1,5 @@
 (function () {
-  const THEME_KEY = "fretboard_notes_theme";
+  const THEME_KEY = "fretboard_notes_theme_v2";
   const CHECK_KEY = "fretboard_notes_checks_v1";
 
   function applyTheme(theme) {
@@ -8,7 +8,7 @@
     if (btn) btn.textContent = theme === "dark" ? "☀️ 切换浅色模式" : "🌙 切换深色模式";
   }
 
-  const savedTheme = localStorage.getItem(THEME_KEY) || "light";
+  const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
   applyTheme(savedTheme);
 
   function loadChecks() {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -45,46 +45,43 @@
         <span class="nav-link disabled"><span>附录 · 形状与公式速查</span><span class="nav-badge">待整理</span></span>
       </nav>
       <div class="sidebar-foot">
-        <button class="theme-btn" id="themeToggle" type="button">🌙 切换深色模式</button>
+        <button class="theme-btn" id="themeToggle" type="button">☀️ 切换浅色模式</button>
       </div>
     </aside>
 
     <main class="main">
       <div class="container">
-        <div class="eyebrow">第 2 章 · 对应原课 Section 3（免 App 网页训练版）</div>
+        <div class="eyebrow">第 2 章 · 已核对核心视频 #9 与配套 PDF</div>
         <h1>根音锚点定位</h1>
-        <p class="lead">快速找到根音是整套两点系统的基石——<strong>但不要等根音完全背熟才进入第 3 章</strong>。本页已内置网页版 <strong>Notes Trainer</strong> 与 <strong>Changes Trainer（Root 级）</strong>，支持麦克风实时拾音，无需安装 Solo App。</p>
+        <p class="lead">快速找到根音是整套两点系统的基石——<strong>但不要等根音完全背熟才进入第 3 章</strong>。下面训练器支持 <strong>空格键手动核对</strong> 和 <strong>固定速度自动连续出题（无需碰键盘）</strong>，出题时严格隐藏答案。</p>
 
         <div class="progress-wrap" data-progress-scope="page" data-total="5">
           <div class="progress-label">本章完成 0 / 5 项</div>
           <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
         </div>
 
-        <div class="callout ok">
-          <strong>练习方式说明（无需一直点键盘）：</strong>真正的 Solo App 靠<strong>麦克风实时识别吉他音高</strong>。下方训练器也内置了 Web Audio 音高检测：点一次「开启麦克风拾音」后，直接拿吉他弹音就行——弹对会自动变绿并进入下一题！手边没琴时也可用空格键或按钮手动推进。
+        <h2>🧠 核心知识点（含原视频 #9 要点）</h2>
+        <div class="grid-3">
+          <div class="card">
+            <h3 style="margin-top:0;">为什么是“3 弦 × 5 品”？</h3>
+            <p style="font-size:13.5px; color:var(--text-muted); margin:0;">相邻 3 根弦 × 5 个品格（如 <code>EAD 1–5 品</code>）刚好能覆盖<strong>全部 12 个半音</strong>（两端外加 2 个重复音），保证你在这个狭小窗口里每个音至少能找到 1 次。</p>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">推荐推进顺序</h3>
+            <p style="font-size:13.5px; color:var(--text-muted); margin:0;">先从 <code>6E-5A-4D</code> 的 1–5 品练起 → <strong>纵向换弦组</strong>（ADG → DGB → GBe）→ 再<strong>横向挪 1 品</strong>或直接跳到 5–9 品，系统扫完整个指板。</p>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">心态：求准不求快</h3>
+            <p style="font-size:13.5px; color:var(--text-muted); margin:0;">原视频特别提醒：一开始找一个音花 35 秒甚至弹错几次都完全正常！<strong>不要给自己速度压力</strong>，做到“比较熟悉”就可继续推进第 3 章。</p>
+          </div>
         </div>
 
-        <h2>📺 对应原视频目录（4 节 / 18.7 分钟）</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>编号</th><th>视频主题</th><th>时长</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>#7</td><td>Intro: The Importance Of Root Notes（为什么根音是基石）</td><td>1:27</td></tr>
-              <tr><td>#8</td><td>Finding Root Notes On Single Strings（单弦找根音）</td><td>4:43</td></tr>
-              <tr><td>#9</td><td>Finding Root Notes Using Limitation Exercises（限制区域练习法）</td><td>6:04</td></tr>
-              <tr><td>#10</td><td>Finding Root Notes Using the Changes Trainer（在和弦进行中找根音）</td><td>6:26</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h2>🎙️ 网页版 Notes Trainer（练习 1 &amp; 2）</h2>
+        <h2>⏱️ 练习 1 &amp; 2：单弦 / 限制区根音训练器</h2>
         <div class="trainer-shell" id="webNotesTrainer">
           <div class="trainer-topbar">
             <div>
-              <strong>单弦 / 限制区根音训练</strong>
-              <div style="font-size:12.5px; color:var(--text-muted);">替代 Solo App 的 Notes Trainer（含 5 分钟倒计时与平均反应统计）</div>
+              <strong>随机根音训练（默认隐藏答案）</strong>
+              <div style="font-size:12.5px; color:var(--text-muted);">出题只给音名与虚线窗口；按空格/点击核对，或开启「自动连续出题」解放双手</div>
             </div>
             <div class="ctrl-group">
               <select class="ctrl-select" data-role="duration">
@@ -98,18 +95,36 @@
             </div>
           </div>
 
-          <div class="mic-status-bar">
-            <span class="mic-dot" data-mic="dot"></span>
-            <button type="button" class="chip-btn primary" data-mic="toggle">🎙️ 开启麦克风拾音</button>
-            <span data-mic="text">点击开启后直接弹吉他识别</span>
-            <div class="meter-bg" title="输入音量"><div class="meter-fill" data-mic="meter"></div></div>
-            <span class="detected-pill" data-mic="detected">未开启</span>
-            <label style="font-size:12px; color:var(--text-muted); display:inline-flex; align-items:center; gap:5px;">
-              灵敏度门限
-              <input class="gate-slider" type="range" min="0.006" max="0.055" step="0.002" value="0.015" data-mic="gate" />
+          <div class="pace-bar">
+            <button type="button" class="chip-btn primary" data-pace="toggle">▶ 自动连续出题</button>
+            <label class="ctrl-group">BPM
+              <select class="ctrl-select" data-pace="bpm">
+                <option value="40">40</option>
+                <option value="50">50</option>
+                <option value="60" selected>60</option>
+                <option value="72">72</option>
+                <option value="84">84</option>
+                <option value="100">100</option>
+              </select>
             </label>
+            <label class="ctrl-group">每题
+              <select class="ctrl-select" data-pace="beats">
+                <option value="2">2 拍</option>
+                <option value="4" selected>4 拍</option>
+                <option value="6">6 拍</option>
+                <option value="8">8 拍</option>
+              </select>
+            </label>
+            <label class="ctrl-group" style="font-size:12.5px;">
+              <input type="checkbox" data-pace="auto-reveal" checked /> 最后一拍自动揭晓答案
+            </label>
+            <label class="ctrl-group" style="font-size:12.5px;">
+              <input type="checkbox" data-pace="tick" checked /> 节拍声
+            </label>
+            <div class="beat-dots" data-pace="dots"></div>
+            <span style="color:var(--text-muted); margin-left:auto; font-size:12px;" data-pace="summary"></span>
+            <div class="pace-progress-bg"><div class="pace-progress-fill" data-pace="fill"></div></div>
           </div>
-          <div class="trainer-error" data-mic="error"></div>
 
           <div class="lab-controls">
             <div class="ctrl-group">
@@ -121,33 +136,16 @@
               </select>
             </div>
             <select class="ctrl-select" data-role="single-str" style="display:none;">
-              <option value="0">6E 弦</option>
-              <option value="1">5A 弦</option>
-              <option value="2">4D 弦</option>
-              <option value="3">3G 弦</option>
-              <option value="4">2B 弦</option>
-              <option value="5">1e 弦</option>
+              <option value="0">6E 弦</option><option value="1">5A 弦</option><option value="2">4D 弦</option>
+              <option value="3">3G 弦</option><option value="4">2B 弦</option><option value="5">1e 弦</option>
             </select>
             <select class="ctrl-select" data-role="zone-set">
-              <option value="0">6E - 5A - 4D 弦</option>
-              <option value="1">5A - 4D - 3G 弦</option>
-              <option value="2">4D - 3G - 2B 弦</option>
-              <option value="3">3G - 2B - 1e 弦</option>
+              <option value="0">6E - 5A - 4D 弦</option><option value="1">5A - 4D - 3G 弦</option>
+              <option value="2">4D - 3G - 2B 弦</option><option value="3">3G - 2B - 1e 弦</option>
             </select>
             <select class="ctrl-select" data-role="zone-fret">
-              <option value="1">1–5 品</option>
-              <option value="3">3–7 品</option>
-              <option value="5">5–9 品</option>
-              <option value="7">7–11 品</option>
-              <option value="8">8–12 品</option>
-            </select>
-            <select class="ctrl-select" data-role="show-board">
-              <option value="always" selected>参考指板：始终显示</option>
-              <option value="reveal">参考指板：命中后揭晓</option>
-            </select>
-            <select class="ctrl-select" data-role="advance">
-              <option value="auto" selected>切换：命中后自动下一题</option>
-              <option value="tap">切换：手动/空格下一题</option>
+              <option value="1">1–5 品</option><option value="3">3–7 品</option><option value="5">5–9 品</option>
+              <option value="7">7–11 品</option><option value="8">8–12 品</option>
             </select>
           </div>
 
@@ -159,7 +157,7 @@
             <div class="solo-cue" data-role="cue"></div>
             <div class="ctrl-group" style="justify-content:center; margin-top:12px;">
               <button type="button" class="chip-btn" data-role="hear">🔊 试听参考音</button>
-              <button type="button" class="chip-btn primary" data-role="manual-hit">手动命中 / 下一题（空格）</button>
+              <button type="button" class="chip-btn primary" data-role="action">显示答案核对（空格）</button>
               <button type="button" class="chip-btn" data-role="next">跳过换题</button>
             </div>
             <div class="trainer-stats" data-role="stats"></div>
@@ -168,30 +166,45 @@
           <div class="fretboard-scroll"><div data-role="board"></div></div>
         </div>
 
-        <h2>🎼 网页版 Changes Trainer · Root 模式（练习 3）</h2>
+        <h2>🎼 练习 3：和弦进行找根音（Changes Trainer · Root）</h2>
         <div class="trainer-shell" id="webChangesTrainer">
           <div class="trainer-topbar">
             <div>
-              <strong>和弦进行找根音训练</strong>
-              <div style="font-size:12.5px; color:var(--text-muted);">替代 Solo Changes Trainer（Root 级别），内置 26-2 A段骨架 / ii–V–I / Blues / 自定义进行与 12 调移调</div>
+              <strong>跟随和弦进行连续找根音</strong>
+              <div style="font-size:12.5px; color:var(--text-muted);">内置 26-2 A 段参考骨架 / ii–V–I / 12 小节 Blues / 自定义进行与 12 调移调</div>
             </div>
-            <div class="ctrl-group">
-              <button type="button" class="chip-btn" data-role="reset">重置本轮</button>
-            </div>
+            <button type="button" class="chip-btn" data-role="reset">重置本轮</button>
           </div>
 
-          <div class="mic-status-bar">
-            <span class="mic-dot" data-mic="dot"></span>
-            <button type="button" class="chip-btn primary" data-mic="toggle">🎙️ 开启麦克风拾音</button>
-            <span data-mic="text">跟随和弦弹响根音，自动前进</span>
-            <div class="meter-bg"><div class="meter-fill" data-mic="meter"></div></div>
-            <span class="detected-pill" data-mic="detected">未开启</span>
-            <label style="font-size:12px; color:var(--text-muted); display:inline-flex; align-items:center; gap:5px;">
-              灵敏度
-              <input class="gate-slider" type="range" min="0.006" max="0.055" step="0.002" value="0.015" data-mic="gate" />
+          <div class="pace-bar">
+            <button type="button" class="chip-btn primary" data-pace="toggle">▶ 自动连续出题</button>
+            <label class="ctrl-group">BPM
+              <select class="ctrl-select" data-pace="bpm">
+                <option value="40">40</option>
+                <option value="50">50</option>
+                <option value="60" selected>60</option>
+                <option value="72">72</option>
+                <option value="84">84</option>
+                <option value="100">100</option>
+              </select>
             </label>
+            <label class="ctrl-group">每和弦
+              <select class="ctrl-select" data-pace="beats">
+                <option value="2">2 拍</option>
+                <option value="4" selected>4 拍</option>
+                <option value="8">8 拍</option>
+              </select>
+            </label>
+            <label class="ctrl-group" style="font-size:12.5px;">
+              <input type="checkbox" data-pace="auto-reveal" checked /> 最后一拍揭晓根音
+            </label>
+            <label class="ctrl-group" style="font-size:12.5px;">
+              <input type="checkbox" data-pace="tick" checked /> 节拍声
+            </label>
+            <div class="beat-dots" data-pace="dots"></div>
+            <span style="color:var(--text-muted); margin-left:auto; font-size:12px;" data-pace="summary"></span>
+            <div class="pace-progress-bg"><div class="pace-progress-fill" data-pace="fill"></div></div>
           </div>
-          <div class="trainer-error" data-mic="error"></div>
 
           <div class="lab-controls">
             <div class="ctrl-group">
@@ -206,18 +219,10 @@
             <div class="ctrl-group">
               <span class="ctrl-label">移调：</span>
               <select class="ctrl-select" data-role="key-shift">
-                <option value="0" selected>原调（+0）</option>
-                <option value="1">+1 半音</option>
-                <option value="2">+2 半音</option>
-                <option value="3">+3 半音</option>
-                <option value="4">+4 半音</option>
-                <option value="5">+5 半音</option>
-                <option value="6">+6 半音</option>
-                <option value="-1">-1 半音</option>
-                <option value="-2">-2 半音</option>
-                <option value="-3">-3 半音</option>
-                <option value="-4">-4 半音</option>
-                <option value="-5">-5 半音</option>
+                <option value="0" selected>原调（+0）</option><option value="1">+1</option><option value="2">+2</option>
+                <option value="3">+3</option><option value="4">+4</option><option value="5">+5</option>
+                <option value="6">+6</option><option value="-1">-1</option><option value="-2">-2</option>
+                <option value="-3">-3</option><option value="-4">-4</option><option value="-5">-5</option>
               </select>
             </div>
             <select class="ctrl-select" data-role="mode">
@@ -237,10 +242,6 @@
               <option value="1">1–5 品</option><option value="3">3–7 品</option><option value="5">5–9 品</option>
               <option value="7">7–11 品</option><option value="8">8–12 品</option>
             </select>
-            <select class="ctrl-select" data-role="show-board">
-              <option value="reveal" selected>隐藏提示（弹对显示）</option>
-              <option value="always">始终显示根音</option>
-            </select>
           </div>
 
           <div class="lab-controls" data-role="custom-wrap" style="display:none;">
@@ -253,12 +254,9 @@
           <div class="solo-stage">
             <div class="solo-context" data-role="cue"></div>
             <div class="solo-chord-name" data-role="chord-name">Fmaj7</div>
-            <div class="solo-badges">
-              <div class="solo-badge active" data-role="badge">F<small>弹根音 R</small></div>
-            </div>
-            <div class="ctrl-group" style="justify-content:center;">
+            <div class="ctrl-group" style="justify-content:center; margin-top:10px;">
               <button type="button" class="chip-btn" data-role="hear">🔊 试听根音</button>
-              <button type="button" class="chip-btn primary" data-role="manual-hit">手动命中 / 下一个</button>
+              <button type="button" class="chip-btn primary" data-role="action">显示根音位置（空格）</button>
               <button type="button" class="chip-btn" data-role="next">跳过</button>
             </div>
           </div>
@@ -266,60 +264,59 @@
           <div class="fretboard-scroll"><div data-role="board"></div></div>
         </div>
 
-        <h2>📋 练习建议与步骤</h2>
-        <div class="grid-3">
-          <div class="card">
-            <h3 style="margin-top:0;">练习 1：单弦找根音</h3>
-            <p style="font-size:13.5px; color:var(--text-muted); margin:0;">先开参考指板看熟 6E 弦 1–12 品，再切到「命中后揭晓」独立练 5 分钟；随后依次换 5A/4D/3G/2B/1e。</p>
-          </div>
-          <div class="card">
-            <h3 style="margin-top:0;">练习 2：3 弦 × 5 品区</h3>
-            <p style="font-size:13.5px; color:var(--text-muted); margin:0;">锁死相邻 3 根弦 × 5 个品格（如 EAD 1–5 品），练熟后纵向换弦组、横向换把位。</p>
-          </div>
-          <div class="card">
-            <h3 style="margin-top:0;">练习 3：和弦进行换调</h3>
-            <p style="font-size:13.5px; color:var(--text-muted); margin:0;">跑通 26-2 骨架后务必切换「移调」，避免背死固定品格图案。</p>
-          </div>
-        </div>
-
         <h2>✅ 本章练习打卡清单</h2>
         <ul class="checklist">
           <li class="check-item">
             <input type="checkbox" data-check-id="ch02:1" />
             <div class="check-body">
-              <div class="check-title">6E / 5A 弦 1–12 品单弦找音（隐藏指板图）</div>
-              <div class="check-note">能不看参考图，稳定找出所有自然音与常见升降音（如 Bb、Eb、F#、Ab）。</div>
+              <div class="check-title">6E / 5A 弦 1–12 品单弦找音</div>
+              <div class="check-note">先不看答案自己弹，再按空格/最后一拍核对；稳定找出自然音与常见升降音。</div>
             </div>
           </li>
           <li class="check-item">
             <input type="checkbox" data-check-id="ch02:2" />
             <div class="check-body">
               <div class="check-title">4D / 3G / 2B 弦 1–12 品单弦找音</div>
-              <div class="check-note">特别是 3G 和 2B 弦，很多吉他手这里最薄弱，多花两轮 5 分钟。</div>
+              <div class="check-note">3G 和 2B 弦通常最薄弱，建议多花两轮 5 分钟。</div>
             </div>
           </li>
           <li class="check-item">
             <input type="checkbox" data-check-id="ch02:3" />
             <div class="check-body">
-              <div class="check-title">完成至少 2 个“3 弦 × 5 品”窗口练习</div>
-              <div class="check-note">例如 EAD 1–5 品 和 DGB 5–9 品，在隐藏提示的情况下顺畅完成 5 分钟。</div>
+              <div class="check-title">完成至少 2 个“3 弦 × 5 品”窗口（如 EAD 1–5、DGB 5–9）</div>
+              <div class="check-note">可先开 40–50 BPM × 4 拍连续出题，熟悉后再提速。</div>
             </div>
           </li>
           <li class="check-item">
             <input type="checkbox" data-check-id="ch02:4" />
             <div class="check-body">
-              <div class="check-title">用 Changes Trainer 完整走一遍 26-2 骨架（Root 级）</div>
-              <div class="check-note">使用单弦或 3 弦 5 品限制，完整找出每个和弦的根音。</div>
+              <div class="check-title">完整走一遍 26-2 骨架（Root 级）</div>
+              <div class="check-note">限定在单弦或 3 弦 5 品区里，逐个找出每个和弦的根音。</div>
             </div>
           </li>
           <li class="check-item">
             <input type="checkbox" data-check-id="ch02:5" />
             <div class="check-body">
-              <div class="check-title">换一个非默认调重复一遍</div>
-              <div class="check-note">验证自己是在“找音名”，而不是背固定品格肌肉记忆。</div>
+              <div class="check-title">移调到一个新调重复一遍</div>
+              <div class="check-note">验证自己是在按音名检索，而非背固定品格肌肉记忆。</div>
             </div>
           </li>
         </ul>
+
+        <h2>📺 对应原视频目录（4 节 / 18.7 分钟）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>编号</th><th>视频主题</th><th>时长</th><th>已核对音频</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>#7</td><td>Intro: The Importance Of Root Notes（为什么根音是基石）</td><td>1:27</td><td>PDF</td></tr>
+              <tr><td>#8</td><td>Finding Root Notes On Single Strings（单弦找根音）</td><td>4:43</td><td>PDF</td></tr>
+              <tr><td>#9</td><td><strong>Finding Root Notes Using Limitation Exercises</strong>（3弦×5品原理与顺序）</td><td>6:04</td><td>✅ 已听核对</td></tr>
+              <tr><td>#10</td><td>Finding Root Notes Using the Changes Trainer（和弦进行中找根音）</td><td>6:26</td><td>PDF</td></tr>
+            </tbody>
+          </table>
+        </div>
 
         <div class="pager">
           <a class="pager-link" href="ch01.html">
@@ -333,14 +330,13 @@
         </div>
 
         <footer class="site-footer">
-          个人学习笔记 · 第 2 章整理自课程 Section 3 配套 PDF；内置网页版 Notes / Changes 训练器采用 Web Audio API（YIN 音高检测）。
+          个人学习笔记 · 第 2 章综合整理自课程 Section 3 PDF 与原视频 #9；内置空格键 / 固定速度自动连续出题训练器。
         </footer>
       </div>
     </main>
   </div>
 
   <script src="../assets/app.js"></script>
-  <script src="../assets/pitch.js"></script>
   <script src="../assets/fretboard.js"></script>
   <script src="../assets/trainer.js"></script>
   <script>
