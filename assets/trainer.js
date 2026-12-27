@@ -75,6 +75,72 @@
     osc2.stop(t0 + durSec + 0.05);
   }
 
+  let activeSustained = null;
+  function stopSustainedTone() {
+    if (!activeSustained) return;
+    try {
+      const { ctx, gain, osc, osc2 } = activeSustained;
+      const now = ctx.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value || 0.0001), now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+      osc.stop(now + 0.03);
+      osc2.stop(now + 0.03);
+    } catch {}
+    activeSustained = null;
+  }
+
+  /**
+   * Plays a reference tone that smoothly sustains across one full beat (durSec),
+   * ending cleanly right at the beat boundary without bleeding into beat 2.
+   */
+  function playSustainedTone(midi, durSec = 1.0) {
+    stopSustainedTone();
+    const ctx = getCtx();
+    if (!ctx) return;
+    const dur = Math.max(0.12, durSec);
+    const t0 = ctx.currentTime;
+    const attack = Math.min(0.018, dur * 0.1);
+    const releaseStart = Math.max(attack + 0.02, dur * 0.90);
+    const freq = 440 * Math.pow(2, (midi - 69) / 12);
+    const osc = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const g2 = ctx.createGain();
+    osc.type = "triangle";
+    osc2.type = "sine";
+    osc.frequency.setValueAtTime(freq, t0);
+    osc2.frequency.setValueAtTime(freq * 2, t0);
+    g2.gain.value = 0.14;
+    osc.connect(gain);
+    osc2.connect(g2);
+    g2.connect(gain);
+    gain.connect(ctx.destination);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(0.22, t0 + attack);
+    gain.gain.linearRampToValueAtTime(0.15, t0 + releaseStart);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.start(t0);
+    osc2.start(t0);
+    osc.stop(t0 + dur + 0.02);
+    osc2.stop(t0 + dur + 0.02);
+    const handle = { ctx, gain, osc, osc2 };
+    activeSustained = handle;
+    osc.onended = () => {
+      if (activeSustained === handle) activeSustained = null;
+    };
+  }
+
+  function findFirstMatchingMidi(bounds, targetPc, fallbackMidi) {
+    for (let s = bounds.strMin; s <= bounds.strMax; s++) {
+      for (let f = bounds.fretMin; f <= bounds.fretMax; f++) {
+        const midi = FB.STRING_OPEN_MIDI[s] + f;
+        if (midi % 12 === targetPc) return midi;
+      }
+    }
+    return fallbackMidi;
+  }
+
   function parseChordSymbol(sym) {
     const clean = sym.trim();
     const m = clean.match(/^([A-Ga-g])([#b]?)(.*)$/);
@@ -175,7 +241,7 @@
       if (beatIdx === revealBeat && onRevealBeat) {
         onRevealBeat();
       }
-      if (onBeat) onBeat(beatIdx, beatsPerPrompt);
+      if (onBeat) onBeat(beatIdx, beatsPerPrompt, 60 / bpm);
 
       beatIdx++;
       if (beatIdx >= beatsPerPrompt) {
@@ -207,6 +273,7 @@
       running = false;
       clearTimeout(timerId);
       cancelAnimationFrame(rafId);
+      stopSustainedTone();
       if (barFill) barFill.style.width = "0%";
       if (toggleBtn) {
         toggleBtn.textContent = "▶ 自动连续出题";
@@ -278,6 +345,12 @@
     const durSel = el.querySelector("[data-role='duration']");
     const timerBtn = el.querySelector("[data-role='timer-btn']");
     const timerOut = el.querySelector("[data-role='timer-out']");
+    const refToneChk = el.querySelector("[data-pace='ref-tone']");
+
+    function getRefMidi() {
+      const z = makeZoneBounds(mode, singleStr, zoneSet, zoneStart);
+      return findFirstMatchingMidi(z, targetPc, 52 + ((targetPc - 4 + 12) % 12));
+    }
 
     const CH2_PRESETS = {
       "p1-low": { mode: "single", singleStr: 0 },
@@ -304,6 +377,11 @@
     presetBtns.forEach((b) => b.addEventListener("click", () => applyCh2Preset(b.getAttribute("data-preset"))));
 
     const pacer = createBeatPacer(el, {
+      onBeat: (beatIdx, _beats, beatSec) => {
+        if (beatIdx === 0 && refToneChk && refToneChk.checked) {
+          playSustainedTone(getRefMidi(), beatSec);
+        }
+      },
       onRevealBeat: () => {
         if (!revealed) {
           revealed = true;
@@ -426,7 +504,7 @@
     fretSel && fretSel.addEventListener("change", () => { zoneStart = Number(fretSel.value); revealed = false; render(); });
     actionBtn && actionBtn.addEventListener("click", advanceByUser);
     skipBtn && skipBtn.addEventListener("click", () => { nextPrompt(); if (pacer.isRunning()) pacer.restartCycle(); });
-    hearBtn && hearBtn.addEventListener("click", () => playMidiTone(52 + ((targetPc - 4 + 12) % 12)));
+    hearBtn && hearBtn.addEventListener("click", () => playSustainedTone(getRefMidi(), 0.9));
 
     document.addEventListener("keydown", (e) => {
       if (e.code === "Space" && !["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(e.target.tagName)) {
@@ -480,12 +558,24 @@
     const skipBtn = el.querySelector("[data-role='next']");
     const resetBtn = el.querySelector("[data-role='reset']");
     const hearBtn = el.querySelector("[data-role='hear']");
+    const refToneChk = el.querySelector("[data-pace='ref-tone']");
 
     function currentChord() {
       return formatChord(chords[idx] || { rootPc: 0, quality: "maj7" }, transpose);
     }
 
+    function getChordRootMidi() {
+      const cur = currentChord();
+      const z = makeZoneBounds(mode, singleStr, zoneSet, zoneStart);
+      return findFirstMatchingMidi(z, cur.rootPc, 45 + ((cur.rootPc - 9 + 12) % 12));
+    }
+
     const pacer = createBeatPacer(el, {
+      onBeat: (beatIdx, _beats, beatSec) => {
+        if (beatIdx === 0 && refToneChk && refToneChk.checked) {
+          playSustainedTone(getChordRootMidi(), beatSec);
+        }
+      },
       onRevealBeat: () => {
         if (!revealed) {
           revealed = true;
@@ -582,8 +672,7 @@
     skipBtn && skipBtn.addEventListener("click", () => { stepNext(); if (pacer.isRunning()) pacer.restartCycle(); });
     resetBtn && resetBtn.addEventListener("click", () => { idx = 0; revealed = false; rounds = 0; render(); });
     hearBtn && hearBtn.addEventListener("click", () => {
-      const cur = currentChord();
-      playMidiTone(45 + ((cur.rootPc - 9 + 12) % 12));
+      playSustainedTone(getChordRootMidi(), 0.9);
     });
 
     document.addEventListener("keydown", (e) => {

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>第 2 章：根音锚点定位 · 终极指板可视化</title>
-  <link rel="stylesheet" href="../assets/style.css?v=7" />
+  <link rel="stylesheet" href="../assets/style.css?v=8" />
 </head>
 <body>
   <div class="mobile-topbar">
@@ -142,6 +142,9 @@
               <input type="checkbox" data-pace="auto-reveal" checked /> 最后一拍自动揭晓答案
             </label>
             <label class="ctrl-group" style="font-size:12.5px;">
+              <input type="checkbox" data-pace="ref-tone" checked /> 第一拍播参考音（占满 1 拍）
+            </label>
+            <label class="ctrl-group" style="font-size:12.5px;">
               <input type="checkbox" data-pace="tick" checked /> 节拍声
             </label>
             <div class="beat-dots" data-pace="dots"></div>
@@ -227,6 +230,9 @@
             </label>
             <label class="ctrl-group" style="font-size:12.5px;">
               <input type="checkbox" data-pace="auto-reveal" checked /> 最后一拍揭晓根音
+            </label>
+            <label class="ctrl-group" style="font-size:12.5px;">
+              <input type="checkbox" data-pace="ref-tone" checked /> 第一拍播参考音（占满 1 拍）
             </label>
             <label class="ctrl-group" style="font-size:12.5px;">
               <input type="checkbox" data-pace="tick" checked /> 节拍声
@@ -366,9 +372,9 @@
     </main>
   </div>
 
-  <script src="../assets/app.js?v=7"></script>
-  <script src="../assets/fretboard.js?v=7"></script>
-  <script src="../assets/trainer.js?v=7"></script>
+  <script src="../assets/app.js?v=8"></script>
+  <script src="../assets/fretboard.js?v=8"></script>
+  <script src="../assets/trainer.js?v=8"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       FretboardApp.initNoteReferenceMap(document.getElementById("noteReferenceMap"));
