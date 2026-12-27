@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>第 4 章：基础和弦音巩固与内化技巧 · 终极指板可视化</title>
-  <link rel="stylesheet" href="../assets/style.css?v=6" />
+  <link rel="stylesheet" href="../assets/style.css?v=7" />
 </head>
 <body>
   <div class="mobile-topbar">
@@ -58,6 +58,11 @@
         <div class="progress-wrap" data-progress-scope="page" data-total="7">
           <div class="progress-label">本章完成 0 / 7 项</div>
           <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
+        </div>
+
+        <div class="callout ok">
+          <strong>🎯 本章目标与过关标准：</strong>
+          每天选 1–2 个预设模式、每轮 5–10 分钟即可。过关标准：在<strong>「④ 全部 6 音综合」</strong>和<strong>「👁 内化 3：默锚 R 直接弹」</strong>中，用 <strong>45–55 BPM × 4 拍</strong>能连续答对 10 题且跨 2–3 弦补偿不再犹豫，即可进入第 5 章实时构建琶音。
         </div>
 
         <h2>🪜 一、四阶组合混练：从单音程到全部 6 音</h2>
@@ -121,7 +126,7 @@
               <strong>痛点：</strong>如果每次弹 <code>3（上行 2）</code> 都锁死 <code>2→1</code> 指，即兴时换了无名指或小指起手就会瞬间断片。
             </p>
             <p style="font-size:13.5px; margin:0;">
-              <strong>训练器怎么练：</strong>点下方 <code>🖐 内化 2：同形多指法</code>，系统专挑可换指的形状，<strong>核对后先不换题</strong>，要求你用 <code>2→1 → 3→2 → 4→3</code> 连续弹完才切下一题。
+              <strong>训练器怎么练：</strong>点下方 <code>🖐 内化 2：同形多指法</code>，系统专挑可换指的形状，<strong>核对后先不换题</strong>，要求你按 <strong>左手「按 R 的手指 → 按目标音的手指」</strong>（如 <code>2→1</code>、<code>3→2</code>、<code>4→3</code>）连续弹完才切下一题。
             </p>
           </div>
 
@@ -171,6 +176,13 @@
             <button type="button" class="chip-btn" data-preset="tech-desc">🔥 内化 1：反向练下行</button>
             <button type="button" class="chip-btn" data-preset="tech-finger">🖐 内化 2：同形多指法</button>
             <button type="button" class="chip-btn" data-preset="tech-noroot">👁 内化 3：默锚 R 直接弹</button>
+          </div>
+          <div class="lab-controls" data-role="single-shape-bar" style="display:none; margin-top:-4px;">
+            <span class="ctrl-label">阶段 ② 单形状快切：</span>
+            <button type="button" class="chip-btn active" data-quick-shape="asc1">仅 Asc 1</button>
+            <button type="button" class="chip-btn" data-quick-shape="asc2">仅 Asc 2</button>
+            <button type="button" class="chip-btn" data-quick-shape="desc1">仅 Desc 1</button>
+            <button type="button" class="chip-btn" data-quick-shape="desc2">仅 Desc 2</button>
           </div>
 
           <div class="pace-bar">
@@ -356,9 +368,9 @@
     </main>
   </div>
 
-  <script src="../assets/app.js?v=6"></script>
-  <script src="../assets/fretboard.js?v=6"></script>
-  <script src="../assets/trainer.js?v=6"></script>
+  <script src="../assets/app.js?v=7"></script>
+  <script src="../assets/fretboard.js?v=7"></script>
+  <script src="../assets/trainer.js?v=7"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       SoloWebTrainer.initMultiIntervalsTrainer(document.getElementById("multiIntervalsTrainer"));

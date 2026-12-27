@@ -252,8 +252,8 @@
   function initWebNotesTrainer(el) {
     if (!activeTrainerEl) activeTrainerEl = el;
     let targetPc = 7; // G
-    let mode = "zone";
-    let singleStr = 0;
+    let mode = "single"; // Start gently on Practice 1: Single String!
+    let singleStr = 0; // 6E
     let zoneSet = 0;
     let zoneStart = 1;
     let revealed = false; // ALWAYS hidden when a new prompt appears!
@@ -262,6 +262,7 @@
     let sessionEnd = 0;
     let timerIv = null;
 
+    const presetBtns = el.querySelectorAll("[data-preset]");
     const badge = el.querySelector("[data-role='badge']");
     const scopeEl = el.querySelector("[data-role='scope']");
     const cueEl = el.querySelector("[data-role='cue']");
@@ -277,6 +278,30 @@
     const durSel = el.querySelector("[data-role='duration']");
     const timerBtn = el.querySelector("[data-role='timer-btn']");
     const timerOut = el.querySelector("[data-role='timer-out']");
+
+    const CH2_PRESETS = {
+      "p1-low": { mode: "single", singleStr: 0 },
+      "p1-mid": { mode: "single", singleStr: 3 },
+      "p2-zone": { mode: "zone", zoneSet: 0, zoneStart: 1 },
+    };
+
+    function applyCh2Preset(key) {
+      const cfg = CH2_PRESETS[key];
+      if (!cfg) return;
+      mode = cfg.mode;
+      if (cfg.singleStr !== undefined) singleStr = cfg.singleStr;
+      if (cfg.zoneSet !== undefined) zoneSet = cfg.zoneSet;
+      if (cfg.zoneStart !== undefined) zoneStart = cfg.zoneStart;
+      if (modeSel) modeSel.value = mode;
+      if (strSel) strSel.value = String(singleStr);
+      if (zoneSel) zoneSel.value = String(zoneSet);
+      if (fretSel) fretSel.value = String(zoneStart);
+      presetBtns.forEach((b) => b.classList.toggle("active", b.getAttribute("data-preset") === key));
+      revealed = false;
+      render();
+    }
+
+    presetBtns.forEach((b) => b.addEventListener("click", () => applyCh2Preset(b.getAttribute("data-preset"))));
 
     const pacer = createBeatPacer(el, {
       onRevealBeat: () => {
@@ -427,8 +452,8 @@
       custom: "Dm7 G7 Cmaj7 Am7 Dm7 G7 Cmaj7",
     };
 
-    let presetKey = "26-2";
-    let chords = PRESETS["26-2"].split(/\s+/).map(parseChordSymbol).filter(Boolean);
+    let presetKey = "ii-v-i";
+    let chords = PRESETS["ii-v-i"].split(/\s+/).map(parseChordSymbol).filter(Boolean);
     let idx = 0;
     let transpose = 0;
     let mode = "zone";
@@ -1020,6 +1045,13 @@
       presetBtns.forEach((b) => {
         b.classList.toggle("active", b.getAttribute("data-preset") === activePreset);
       });
+      const singleBar = el.querySelector("[data-role='single-shape-bar']");
+      if (singleBar) {
+        singleBar.style.display = activePreset === "nat-rand" ? "flex" : "none";
+        singleBar.querySelectorAll("[data-quick-shape]").forEach((qb) => {
+          qb.classList.toggle("active", qb.getAttribute("data-quick-shape") === shapeConstraint);
+        });
+      }
       if (presetDescEl) {
         const cfg = PRESET_CONFIGS[activePreset];
         presetDescEl.textContent = cfg ? cfg.desc : "自定义参数模式：可随时点上方预设一键回到标准训练方案。";
@@ -1236,17 +1268,17 @@
 
       if (fingerEl) {
         if (fingerDrill && p.fingers.length >= 2) {
-          fingerEl.style.display = "flex";
-          fingerEl.style.justifyContent = "center";
-          fingerEl.style.gap = "8px";
-          fingerEl.style.flexWrap = "wrap";
-          fingerEl.innerHTML = p.fingers.map((fStr, idx) => {
+          fingerEl.style.display = "block";
+          const chips = p.fingers.map((fStr, idx) => {
             const isCur = idx === fingerIdx;
             const isDone = phase === "done" && idx < fingerIdx;
             const cls = isDone ? "chord-chip done" : isCur ? "chord-chip current" : "chord-chip";
             const prefix = isDone ? "✓ " : isCur ? "👉 " : "";
             return `<span class="${cls}">${prefix}指法 ${idx + 1}：${fStr}</span>`;
           }).join("");
+          fingerEl.innerHTML =
+            `<div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">左手编号：按根音 R 的手指 → 按目标音的手指（1食 / 2中 / 3无名 / 4小指）</div>` +
+            `<div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">${chips}</div>`;
         } else {
           fingerEl.style.display = "none";
         }
@@ -1287,6 +1319,16 @@
 
     presetBtns.forEach((btn) => {
       btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-preset")));
+    });
+
+    el.querySelectorAll("[data-quick-shape]").forEach((qb) => {
+      qb.addEventListener("click", () => {
+        shapeConstraint = qb.getAttribute("data-quick-shape");
+        syncControlsFromState();
+        pickPrompt();
+        render();
+        if (pacer.isRunning()) pacer.restartCycle();
+      });
     });
 
     function markCustom() {
@@ -1371,6 +1413,7 @@
     let anchorRoot = null;
     let completed = 0;
 
+    const presetBtns = el.querySelectorAll("[data-preset]");
     const modeSel = el.querySelector("[data-role='arp-mode']");
     const chordSel = el.querySelector("[data-role='chord-type']");
     const rootSel = el.querySelector("[data-role='root-note']");
@@ -1381,6 +1424,38 @@
     const actionBtn = el.querySelector("[data-role='action']");
     const resetBtn = el.querySelector("[data-role='reset']");
     const hearBtn = el.querySelector("[data-role='hear']");
+
+    const CH5_PRESETS = {
+      "a1": { mode: "chain", chord: "maj7", root: 0, start: "R", dir: "asc", finger: 1 },
+      "a2": { mode: "chain", chord: "maj7", root: 0, start: "R", dir: "asc", finger: 2 },
+      "a3": { mode: "chain", chord: "maj7", root: 0, start: "3", dir: "asc", finger: 1 },
+      "a4": { mode: "flex", chord: "maj7", root: 9, start: "R", dir: "asc", finger: 1 },
+      "a5": { mode: "flex", chord: "maj7", root: 9, start: "R", dir: "desc", finger: 1 },
+      "a6": { mode: "chain", chord: "min7", root: 0, start: "R", dir: "asc", finger: 1 },
+    };
+
+    function applyCh5Preset(key) {
+      const cfg = CH5_PRESETS[key];
+      if (!cfg) return;
+      mode = cfg.mode;
+      chordType = cfg.chord;
+      rootPc = cfg.root;
+      startSlot = cfg.start;
+      direction = cfg.dir;
+      startFinger = cfg.finger;
+      if (modeSel) modeSel.value = mode;
+      if (chordSel) chordSel.value = chordType;
+      if (rootSel) rootSel.value = String(rootPc);
+      if (startSel) startSel.value = startSlot;
+      if (dirSel) dirSel.value = direction;
+      if (fingerSel) fingerSel.value = String(startFinger);
+      presetBtns.forEach((b) => b.classList.toggle("active", b.getAttribute("data-preset") === key));
+      rebuild();
+      render();
+      if (pacer.isRunning()) pacer.restartCycle();
+    }
+
+    presetBtns.forEach((b) => b.addEventListener("click", () => applyCh5Preset(b.getAttribute("data-preset"))));
 
     const contextEl = el.querySelector("[data-role='context']");
     const badgesEl = el.querySelector("[data-role='badges']");
@@ -1401,7 +1476,7 @@
       return list;
     }
 
-    function pickBestNextPosition(prev, midi, preferLeft, preferRight) {
+    function pickBestNextPosition(prev, midi, preferLeft, preferRight, startFretRef) {
       let best = null;
       let bestScore = 1e9;
       for (let s = 0; s <= 5; s++) {
@@ -1409,11 +1484,13 @@
         if (f < 1 || f > 15) continue;
         const df = f - prev.f;
         const ds = s - prev.s;
-        let score = Math.abs(df) * 1.4 + Math.abs(ds) * 2.1;
+        // Stay comfortably anchored in the starting hand-position box (prevent horizontal drift!)
+        let score = Math.abs(df) * 1.0 + Math.abs(f - startFretRef) * 1.35 + Math.abs(ds) * 1.6;
         if (Math.abs(ds) > 2) score += 20;
         if (Math.abs(df) > 4) score += 8 + (Math.abs(df) - 4) * 3;
-        if (preferRight && df < -2) score += 3;
-        if (preferLeft && df > 2) score += 3;
+        // 1st-finger start stays on or to the right of starting fret!
+        if (preferRight && f < startFretRef) score += 12;
+        if (preferLeft && f > startFretRef + 1) score += 10;
         if (s === prev.s && f === prev.f) score += 4;
         if (score < bestScore) {
           bestScore = score;
@@ -1467,7 +1544,7 @@
         items.push({ deg, midi });
       }
 
-      // Compute playable fret positions with slight finger bias
+      // Compute playable fret positions with finger-position bias
       const preferRight = startFinger === 1;
       const preferLeft = startFinger === 4;
       const placed = [];
@@ -1475,7 +1552,7 @@
         if (idx === 0) {
           placed.push({ ...startPos, deg: it.deg });
         } else {
-          const next = pickBestNextPosition(placed[idx - 1], it.midi, preferLeft, preferRight);
+          const next = pickBestNextPosition(placed[idx - 1], it.midi, preferLeft, preferRight, startPos.f);
           if (next) placed.push({ ...next, deg: it.deg });
           else {
             // fallback octave shift
@@ -1485,36 +1562,41 @@
         }
       });
 
-      // Pick primary visual Root anchor near the first/middle notes
+      // Pick primary visual Root anchor:
+      // - For R->R, ALWAYS anchor on the STARTING root placed[0] (all 3/5/7 are asc or desc from it!)
+      // - For 3->3 / 5->5 / 7->7, prefer the root nearest the starting notes
       const rootCands = findCandidatesForPc(rootPc, 1, 15);
       const midF = placed.reduce((sum, p) => sum + p.f, 0) / placed.length;
       const midS = placed.reduce((sum, p) => sum + p.s, 0) / placed.length;
       rootCands.sort((a, b) => (Math.abs(a.f - midF) + Math.abs(a.s - midS) * 1.5) - (Math.abs(b.f - midF) + Math.abs(b.s - midS) * 1.5));
-      anchorRoot = rootCands[0];
+      if (startSlot === "R") {
+        anchorRoot = { s: placed[0].s, f: placed[0].f, midi: placed[0].midi };
+      } else {
+        const inSeqR = placed.find((p) => p.deg.iv === "R");
+        anchorRoot = inSeqR ? { s: inSeqR.s, f: inSeqR.f, midi: inSeqR.midi } : rootCands[0];
+      }
 
-      // Annotate each note with shape relation from nearest Root anchor!
+      // Annotate each note with shape relation, strictly prioritizing anchorRoot!
+      const orderedRoots = [anchorRoot, ...rootCands.filter((r) => !(r.s === anchorRoot.s && r.f === anchorRoot.f))];
       seqSteps = placed.map((p, idx) => {
         if (p.deg.iv === "R") {
           return {
             ...p,
             idx,
             iv: "R",
-            shapeLabel: idx === 0 ? `起点根音（${startFinger} 指起手）` : "到达高/低八度根音 R（切换锚点）",
+            shapeLabel: idx === 0 ? `起点根音（${startFinger} 指起手）` : "到达新八度根音 R（切换锚点）",
             anchor: p,
             compensated: false,
             comp: 0,
           };
         }
-        // Check nearest root to compute exact two-point shape label
         let bestRel = null;
-        for (const r of rootCands) {
+        for (const r of orderedRoots) {
           const hits = FB.computeShapeTargets(r.s, r.f, p.deg.iv, "all", 0, 15);
           const match = hits.find((h) => h.s === p.s && h.f === p.f);
           if (match) {
-            if (!bestRel || (r.s === anchorRoot.s && r.f === anchorRoot.f)) {
-              bestRel = { anchor: r, match };
-              if (r.s === anchorRoot.s && r.f === anchorRoot.f) break;
-            }
+            bestRel = { anchor: r, match };
+            break;
           }
         }
         return {
@@ -1688,11 +1770,14 @@
             cueEl.textContent = `准备开始：${rHint}`;
             cueEl.className = "solo-cue";
           } else if (revealedCount < seqSteps.length) {
-            const compTxt = prevStep.compensated ? `（需补偿 ${prevStep.comp > 0 ? "+1" : "-1"}）` : "";
-            cueEl.textContent = `已揭晓第 ${revealedCount} 音：${prevStep.iv}（${FB.STRING_LABELS[prevStep.s]}弦${prevStep.f}品 ${compTxt}）→ 下一步找：${nextStep.iv}`;
+            const compTxt = prevStep.compensated ? ` · 需跨 2–3 弦补偿（${prevStep.comp > 0 ? "+1" : "-1"}）` : "";
+            const shapeInfo = prevStep.iv === "R" ? prevStep.shapeLabel : `两点形状：${prevStep.shapeLabel}${compTxt}`;
+            cueEl.textContent = `已揭晓第 ${revealedCount} 音：${prevStep.iv}（${FB.STRING_LABELS[prevStep.s]}弦${prevStep.f}品 · ${shapeInfo}）→ 下一步从锚点 R 找：${nextStep.iv}`;
             cueEl.className = "solo-cue" + (prevStep.compensated ? " comp" : "");
           } else {
-            cueEl.textContent = `✅ 本条单八度琶音完成！按空格重新隐藏重练，或切换起手手指/起点音。`;
+            const last = seqSteps[seqSteps.length - 1];
+            const compTxt = last.compensated ? ` · 跨 2–3 弦补偿` : "";
+            cueEl.textContent = `✅ 末音 ${last.iv}（${FB.STRING_LABELS[last.s]}弦${last.f}品 · ${last.shapeLabel}${compTxt}）完成！按空格重新隐藏重练，或切换上方预设。`;
             cueEl.className = "solo-cue";
           }
         }
@@ -1727,17 +1812,10 @@
             kind: isAnchor ? "root" : st.compensated ? "comp" : "ok",
             label: `${st.iv}`,
           });
-          if (i > 0) {
-            lines.push({ s1: seqSteps[i - 1].s, f1: seqSteps[i - 1].f, s2: st.s, f2: st.f, compensated: st.compensated });
+          // Always draw the two-point sightline from anchor R to this note so the learner sees the shape!
+          if (!isAnchor && st.anchor) {
+            lines.push({ s1: st.anchor.s, f1: st.anchor.f, s2: st.s, f2: st.f, compensated: st.compensated });
           }
-        }
-        // Highlight anchor lines when all shown
-        if (showAllMap) {
-          seqSteps.forEach((st) => {
-            if (st.iv !== "R" && st.anchor) {
-              lines.push({ s1: st.anchor.s, f1: st.anchor.f, s2: st.s, f2: st.f, compensated: st.compensated });
-            }
-          });
         }
 
         statsEl && (statsEl.textContent = `已完成完整琶音：${completed} 条 · 提醒：C/F/G 各练熟后切换 Min7 / Dom7 / m7b5`);
@@ -2067,7 +2145,24 @@
         if (chosen) solved.push(chosen);
       });
 
-      return { anchor, solved };
+      // Also collect all alternative valid positions inside bounds so a learner playing another valid spot knows they are right!
+      const altPositions = [];
+      currentDegrees.forEach((deg) => {
+        const pc = (currentChord.rootPc + deg.semis) % 12;
+        for (let s = bounds.strMin; s <= bounds.strMax; s++) {
+          for (let f = bounds.fretMin; f <= bounds.fretMax; f++) {
+            if ((FB.STRING_OPEN_MIDI[s] + f) % 12 === pc) {
+              const alreadyPrimary = solved.some((x) => x.s === s && x.f === f);
+              const alreadyAlt = altPositions.some((x) => x.s === s && x.f === f);
+              if (!alreadyPrimary && !alreadyAlt) {
+                altPositions.push({ s, f, iv: deg.iv });
+              }
+            }
+          }
+        }
+      });
+
+      return { anchor, solved, altPositions };
     }
 
     function render() {
@@ -2108,10 +2203,16 @@
       const markers = [];
       const lines = [];
       if (revealed) {
-        const { anchor, solved } = solvePositions(b);
+        const { anchor, solved, altPositions } = solvePositions(b);
         if (anchor && !solved.some((x) => x.iv === "R" && x.s === anchor.s && x.f === anchor.f)) {
           markers.push({ s: anchor.s, f: anchor.f, kind: "root", label: "R" });
         }
+        // Render alternative valid positions in the zone first (subtle tone dots)
+        altPositions.forEach((alt) => {
+          if (!markers.some((m) => m.s === alt.s && m.f === alt.f)) {
+            markers.push({ s: alt.s, f: alt.f, kind: "tone", label: alt.iv, r: 9.8 });
+          }
+        });
         solved.forEach((st) => {
           const existing = markers.find((m) => m.s === st.s && m.f === st.f);
           if (!existing) {
@@ -2127,7 +2228,8 @@
           }
         });
         const detail = solved.map((st) => `${st.iv}(${FB.STRING_LABELS[st.s]}${st.f}品·${st.label}${st.compensated ? "·补偿" : ""})`).join(" → ");
-        cueEl && (cueEl.textContent = `参考解（锚点 R：${FB.STRING_LABELS[anchor.s]}${anchor.f}品）：${detail}`);
+        const altMsg = altPositions.length ? ` · 另有 ${altPositions.length} 个灰白圆点同为区内合法落点，弹中任一均正确` : "";
+        cueEl && (cueEl.textContent = `主参考解（锚点 R：${FB.STRING_LABELS[anchor.s]}${anchor.f}品）：${detail}${altMsg}`);
         cueEl && (cueEl.className = "solo-cue" + (solved.some((x) => x.compensated) ? " comp" : ""));
       } else {
         const noPluck = !currentDegrees.some((d) => d.iv === "R") ? "不要弹响根音 R，只在脑中锚定它！" : "先锚定根音 R，再按顺序找出全部目标音！";

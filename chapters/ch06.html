@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>第 6 章：过和弦实战（Autumn Leaves） · 终极指板可视化</title>
-  <link rel="stylesheet" href="../assets/style.css?v=6" />
+  <link rel="stylesheet" href="../assets/style.css?v=7" />
 </head>
 <body>
   <div class="mobile-topbar">
@@ -58,6 +58,11 @@
         <div class="progress-wrap" data-progress-scope="page" data-total="7">
           <div class="progress-label">本章完成 0 / 7 项</div>
           <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
+        </div>
+
+        <div class="callout ok">
+          <strong>🎯 本章目标与过关标准（第二阶段毕业考）：</strong>
+          每天自限 5–10 分钟，按「单音 → 双音 <code>3–7</code> → 三音 → 秋叶四音随机」逐级打通。过关标准：能在任意一个 <code>3 弦 × 5 品</code> 窗口内，用 <strong>40–50 BPM × 4 拍</strong>（或更慢的自由节奏）把 Autumn Leaves 的 <code>3–7</code> 导音和四音顺畅连下来，不靠大幅跳把位、且不听伴奏也能听出和弦进行，即圆满完成第二阶段！
         </div>
 
         <h2>🧠 一、两大练习模型 &amp; 为什么必须加「3 弦 × 5 品」限制？</h2>
@@ -121,11 +126,41 @@
           </table>
         </div>
 
-        <div class="callout">
-          <strong>关于 Autumn Leaves 和弦骨架的说明：</strong>原课选用 G 小调版本（<code>Cm7 → F7 → Bbmaj7 → Ebmaj7 → Am7b5 → D7 → Gm7</code>，C 段含经过属七 <code>Gb7 / Fm7 / E7</code>）。因为第二阶段只覆盖基础七和弦音（1/3/5/7），下方训练器将谱面中的 <code>D7b9 / G7b9</code> 简化为基础 <code>D7 / G7</code>（延伸变化音 <code>b9</code> 将在第三阶段第 9 章正式解锁！）。
+        <h2>🎼 三、先看懂 Autumn Leaves（G 小调）的和声骨架</h2>
+        <p style="font-size:14px; color:var(--text-muted); margin-top:-4px;">
+          别被 32 小节吓到！整首 Autumn Leaves 其实就由<strong>“大调 <code>ii–V–I</code>”</strong>和<strong>“小调 <code>iiø–V–i</code>”</strong>两块积木拼成（原谱里的 <code>D7b9 / G7b9</code> 在第二阶段先按基础 <code>D7 / G7</code> 练，变化延伸音 <code>b9</code> 将在第三阶段解锁）：
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>段落</th><th>和弦骨架</th><th>和声功能（一眼看透规律）</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>A 段（前 4 小节）</strong></td>
+                <td><code>Cm7 → F7 → Bbmaj7 → Ebmaj7</code></td>
+                <td>Bb 大调的 <code>ii – V – I – IV</code>（全是明亮大调色彩）</td>
+              </tr>
+              <tr>
+                <td><strong>A 段（后 4 小节）</strong></td>
+                <td><code>Am7b5 → D7 → Gm7 → Gm7</code></td>
+                <td>G 小调的 <code>iiø – V – i</code>（回到主调 G 小调）</td>
+              </tr>
+              <tr>
+                <td><strong>B 段</strong></td>
+                <td><code>Am7b5 → D7 → Gm7 → G7</code><br /><code>Cm7 → F7 → Bbmaj7 → Ebmaj7</code></td>
+                <td>先走小调 <code>iiø–V–i</code>，用 <code>G7</code> 推进再接大调 <code>ii–V–I–IV</code></td>
+              </tr>
+              <tr>
+                <td><strong>C 段（收尾）</strong></td>
+                <td><code>Am7b5 → D7 → Gm7 Gb7 | Fm7 E7</code><br /><code>Am7b5 → D7 → Gm7 → Gm7</code></td>
+                <td>经典半音下行经过（<code>Gm7 → Gb7 → Fm7 → E7</code>）后回到小调 <code>iiø–V–i</code></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
-        <h2>⏱️ 三、过和弦实时训练器（防剧透）</h2>
+        <h2>⏱️ 四、过和弦实时训练器（防剧透）</h2>
         <p class="lead" style="margin-bottom: 12px;">
           出题时<strong>只显示和弦符号、目标度数顺序（支持 Random 随机洗牌！）与空的虚线限制区</strong>，绝不剧透指板位置；按空格或等最后一拍自动揭晓参考锚点 R 与落点。
         </p>
@@ -251,8 +286,9 @@
           <div class="fretboard-scroll"><div data-role="board"></div></div>
           <div class="legend-row">
             <span><span class="legend-dot root"></span>参考锚点 R</span>
-            <span><span class="legend-dot" style="background:var(--ok);"></span>核对：未补偿目标音</span>
-            <span><span class="legend-dot comp"></span>核对：跨 2–3 断层补偿目标音</span>
+            <span><span class="legend-dot" style="background:var(--ok);"></span>主参考解（未补偿）</span>
+            <span><span class="legend-dot comp"></span>主参考解（跨 2–3 弦补偿）</span>
+            <span><span class="legend-dot tone"></span>窗口内其他合法落点（弹中任一均正确）</span>
             <span style="color:var(--comp);">虚线 = 3G 与 2B 弦断层</span>
           </div>
         </div>
@@ -348,9 +384,9 @@
     </main>
   </div>
 
-  <script src="../assets/app.js?v=6"></script>
-  <script src="../assets/fretboard.js?v=6"></script>
-  <script src="../assets/trainer.js?v=6"></script>
+  <script src="../assets/app.js?v=7"></script>
+  <script src="../assets/fretboard.js?v=7"></script>
+  <script src="../assets/trainer.js?v=7"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       SoloWebTrainer.initChangesChordToneTrainer(document.getElementById("changesChordToneTrainer"));

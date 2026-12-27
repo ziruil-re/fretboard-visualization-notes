@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>第 5 章：实时构建琶音 · 终极指板可视化</title>
-  <link rel="stylesheet" href="../assets/style.css?v=6" />
+  <link rel="stylesheet" href="../assets/style.css?v=7" />
 </head>
 <body>
   <div class="mobile-topbar">
@@ -58,6 +58,11 @@
         <div class="progress-wrap" data-progress-scope="page" data-total="8">
           <div class="progress-label">本章完成 0 / 8 项</div>
           <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
+        </div>
+
+        <div class="callout ok">
+          <strong>🎯 本章目标与过关标准（防组合爆炸）：</strong>
+          千万别试图一天刷完“4 种和弦 × 4 起点 × 上下行 × 4 指”！<strong>推荐节奏</strong>：先只用 <strong>C 调 Maj7</strong> 走通 <code>R→R</code>（体验 1→2 指接力）和 <code>3→3</code>（不先弹根音），每天 10 分钟，大约 3–5 天后再套进 <code>Min7 / Dom7 / m7b5</code>。过关标准：能在任意根音上，看着锚点 R 不靠背指型就稳稳拼出四大七和弦的 <code>R→R</code> 与 <code>3→3</code> 单八度琶音，即可进入第 6 章过和弦实战！
         </div>
 
         <h2>🧠 一、核心心法：为什么告别死背大琶音？</h2>
@@ -126,14 +131,14 @@
 
         <h2>⏱️ 四、实时琶音构建与灵活性训练器（防剧透）</h2>
         <p class="lead" style="margin-bottom: 12px;">
-          默认<strong>逐步防剧透揭晓</strong>：先看锚点 R 与当前目标音程，自己在琴上找出来，再按空格或等最后一拍核对指板位置与跨 G–B 补偿。想直接预习路线可勾选「查看完整路线图」。
+          默认<strong>逐步防剧透揭晓</strong>：每揭晓一音，都会同步显示<strong>该音相对于锚点 R 的两点形状名（如 <code>Asc 2</code> / <code>Desc 1</code>）以及从锚点 R 连出的视线连线</strong>，确保你是在用两点可视化拼琶音、而非死背指型！
         </p>
 
         <div class="trainer-shell" id="arpeggioTrainer">
           <div class="trainer-topbar">
             <div>
               <strong>单八度实时琶音构建器（Maj7 / Min7 / Dom7 / m7b5）</strong>
-              <div style="font-size:12.5px; color:var(--text-muted);">支持 R/3/5/7 起点、Forward/Reverse、1–4 指起手，以及回 R 路径灵活性穷尽模式</div>
+              <div style="font-size:12.5px; color:var(--text-muted);">点下方预设从最简单的 Cmaj7 1指起步开始，逐步体会 1→2 指串联与 3→3 不先弹 R</div>
             </div>
             <div class="ctrl-group">
               <label class="ctrl-group" style="font-size:12.5px; color:var(--text-muted);">
@@ -141,6 +146,16 @@
               </label>
               <button type="button" class="chip-btn" data-role="reset">重新隐藏重练</button>
             </div>
+          </div>
+
+          <div class="lab-controls">
+            <span class="ctrl-label">一键路线：</span>
+            <button type="button" class="chip-btn active" data-preset="a1">① Cmaj7 R→R（1指起手）</button>
+            <button type="button" class="chip-btn" data-preset="a2">② 接力 R→R（2指起手）</button>
+            <button type="button" class="chip-btn" data-preset="a3">③ Cmaj7 3→3（不先弹 R）</button>
+            <button type="button" class="chip-btn" data-preset="a4">④ 回 R 上行穷尽</button>
+            <button type="button" class="chip-btn" data-preset="a5">⑤ 回 R 下行穷尽</button>
+            <button type="button" class="chip-btn" data-preset="a6">⑥ Min7 实战</button>
           </div>
 
           <div class="pace-bar">
@@ -323,9 +338,9 @@
     </main>
   </div>
 
-  <script src="../assets/app.js?v=6"></script>
-  <script src="../assets/fretboard.js?v=6"></script>
-  <script src="../assets/trainer.js?v=6"></script>
+  <script src="../assets/app.js?v=7"></script>
+  <script src="../assets/fretboard.js?v=7"></script>
+  <script src="../assets/trainer.js?v=7"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       SoloWebTrainer.initArpeggioTrainer(document.getElementById("arpeggioTrainer"));

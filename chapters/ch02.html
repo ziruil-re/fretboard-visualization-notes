@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>第 2 章：根音锚点定位 · 终极指板可视化</title>
-  <link rel="stylesheet" href="../assets/style.css?v=6" />
+  <link rel="stylesheet" href="../assets/style.css?v=7" />
 </head>
 <body>
   <div class="mobile-topbar">
@@ -60,6 +60,11 @@
           <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
         </div>
 
+        <div class="callout ok">
+          <strong>🎯 本章目标与过关标准：</strong>
+          每天 5–10 分钟即可；<strong>不要等全指板毫秒级秒答才进第 3 章！</strong>只要在单弦和 2 个 <code>3 弦 × 5 品</code> 窗口里，能在 <strong>3–5 秒内稳定推算并弹准任意音名</strong>（哪怕偶尔慢一点），就可以带着第 2 章当热身、同步进入第 3 章！
+        </div>
+
         <h2>🧠 核心知识点</h2>
         <div class="grid-3">
           <div class="card">
@@ -74,6 +79,24 @@
             <h3 style="margin-top:0;">心态：求准不求快</h3>
             <p style="font-size:13.5px; color:var(--text-muted); margin:0;">原视频特别提醒：一开始找一个音花 35 秒甚至弹错几次都完全正常！<strong>不要给自己速度压力</strong>，做到“比较熟悉”就可继续推进第 3 章。</p>
           </div>
+        </div>
+
+        <h2>🗺️ 二、先熟悉指板音名规律（12 品互动速查图）</h2>
+        <p style="font-size:14px; color:var(--text-muted); margin-top:-4px;">
+          千万别上来盲猜！记住 3 条推算捷径：<strong>① 全指板只有 <code>E–F</code> 和 <code>B–C</code> 是相邻半音（隔 1 品），其余自然音都隔 2 品</strong>；<strong>② 先记牢 <code>3 / 5 / 7 / 9 / 12</code> 品的品点音名</strong>；<strong>③ 6E 和 1e 弦音名完全一样</strong>。点下方任意品格可随时查音名。
+        </p>
+
+        <div class="lab-panel" id="noteReferenceMap">
+          <div class="lab-controls">
+            <span class="ctrl-label">高亮查看：</span>
+            <button type="button" class="chip-btn active" data-ref-filter="naturals">全部自然音</button>
+            <button type="button" class="chip-btn" data-ref-filter="half">E–F / B–C 半音锚点</button>
+            <button type="button" class="chip-btn" data-ref-filter="landmarks">0/3/5/7/9/12 标点音</button>
+            <button type="button" class="chip-btn" data-ref-filter="C">全指板 C 音</button>
+            <button type="button" class="chip-btn" data-ref-filter="A">全指板 A 音</button>
+          </div>
+          <div class="fretboard-scroll"><div data-role="board"></div></div>
+          <div class="shape-info" data-role="readout">点击上方指板任意品格即可查看对应音名（12 品以上与空弦起完全循环）。</div>
         </div>
 
         <h2>⏱️ 练习 1 &amp; 2：单弦 / 限制区根音训练器</h2>
@@ -127,23 +150,30 @@
           </div>
 
           <div class="lab-controls">
+            <span class="ctrl-label">快速起步：</span>
+            <button type="button" class="chip-btn active" data-preset="p1-low">① 练习 1：6E 单弦起步</button>
+            <button type="button" class="chip-btn" data-preset="p1-mid">② 练习 1：3G 薄弱弦</button>
+            <button type="button" class="chip-btn" data-preset="p2-zone">③ 练习 2：3 弦 × 5 品区</button>
+          </div>
+
+          <div class="lab-controls">
             <div class="ctrl-group">
               <span class="ctrl-label">限制：</span>
               <select class="ctrl-select" data-role="mode">
-                <option value="single">练习 1：单弦（1–12 品）</option>
-                <option value="zone" selected>练习 2：相邻 3 弦 × 5 品</option>
+                <option value="single" selected>练习 1：单弦（1–12 品）</option>
+                <option value="zone">练习 2：相邻 3 弦 × 5 品</option>
                 <option value="all">全指板（0–15 品）</option>
               </select>
             </div>
-            <select class="ctrl-select" data-role="single-str" style="display:none;">
-              <option value="0">6E 弦</option><option value="1">5A 弦</option><option value="2">4D 弦</option>
+            <select class="ctrl-select" data-role="single-str">
+              <option value="0" selected>6E 弦</option><option value="1">5A 弦</option><option value="2">4D 弦</option>
               <option value="3">3G 弦</option><option value="4">2B 弦</option><option value="5">1e 弦</option>
             </select>
-            <select class="ctrl-select" data-role="zone-set">
+            <select class="ctrl-select" data-role="zone-set" style="display:none;">
               <option value="0">6E - 5A - 4D 弦</option><option value="1">5A - 4D - 3G 弦</option>
               <option value="2">4D - 3G - 2B 弦</option><option value="3">3G - 2B - 1e 弦</option>
             </select>
-            <select class="ctrl-select" data-role="zone-fret">
+            <select class="ctrl-select" data-role="zone-fret" style="display:none;">
               <option value="1">1–5 品</option><option value="3">3–7 品</option><option value="5">5–9 品</option>
               <option value="7">7–11 品</option><option value="8">8–12 品</option>
             </select>
@@ -210,9 +240,9 @@
             <div class="ctrl-group">
               <span class="ctrl-label">进行：</span>
               <select class="ctrl-select" data-role="preset">
-                <option value="26-2" selected>26-2（Coltrane A段参考骨架）</option>
-                <option value="ii-v-i">大调 ii–V–I 循环</option>
-                <option value="blues">12 小节 Blues</option>
+                <option value="ii-v-i" selected>大调 ii–V–I 循环（新手推荐起步）</option>
+                <option value="blues">12 小节 Blues（轻松巩固）</option>
+                <option value="26-2">26-2（Coltrane 频繁转调 · 进阶挑战）</option>
                 <option value="custom">自定义和弦进行</option>
               </select>
             </div>
@@ -336,11 +366,12 @@
     </main>
   </div>
 
-  <script src="../assets/app.js?v=6"></script>
-  <script src="../assets/fretboard.js?v=6"></script>
-  <script src="../assets/trainer.js?v=6"></script>
+  <script src="../assets/app.js?v=7"></script>
+  <script src="../assets/fretboard.js?v=7"></script>
+  <script src="../assets/trainer.js?v=7"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
+      FretboardApp.initNoteReferenceMap(document.getElementById("noteReferenceMap"));
       SoloWebTrainer.initWebNotesTrainer(document.getElementById("webNotesTrainer"));
       SoloWebTrainer.initWebChangesTrainer(document.getElementById("webChangesTrainer"));
     });

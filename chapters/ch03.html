@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>第 3 章：基础和弦音形状库 · 终极指板可视化</title>
-  <link rel="stylesheet" href="../assets/style.css?v=6" />
+  <link rel="stylesheet" href="../assets/style.css?v=7" />
 </head>
 <body>
   <div class="mobile-topbar">
@@ -60,6 +60,11 @@
           <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
         </div>
 
+        <div class="callout ok">
+          <strong>🎯 本章目标与过关标准：</strong>
+          <strong>不要一天硬啃完 6 个音程！</strong>建议每次专攻 1–2 个音程（每轮 5–10 分钟），先练大调组 <code>3 / 5 / 7</code> 再练 <code>b3 / b5 / b7</code>。当你在<strong>关掉「提前提示补偿」</strong>的情况下，用 <strong>40–50 BPM × 4 拍</strong>能顺畅走完任意音程的 6E→1e 顺序，就达到进入第 4 章的过关标准。
+        </div>
+
         <h2>📐 一、两大核心规律（必读）</h2>
 
         <div class="card">
@@ -103,7 +108,8 @@
 
         <h2>🃏 二、先熟悉音程图：六大基础和弦音（无补偿原型）</h2>
         <p style="font-size:14px; color:var(--text-muted); margin-top:-4px;">
-          先看熟这 6 张“环绕根音 R”的原型图（均未跨 2–3 弦断层），记清每个音程在上下两个八度内长什么样，再往下做互动查表和考核练习。
+          先看熟这 6 张“环绕根音 R”的原型图（均未跨 2–3 弦断层），记清每个编号的位置，再往下做互动查表和 Core Drill 考核。
+          <br />图例：<strong style="color:var(--accent-ink);">R = 根音</strong> · <strong style="color:var(--ok);">A1 / A2 = 上行 1 / 2（Asc 1/2）</strong> · <strong>D1 / D2 = 下行 1 / 2（Desc 1/2）</strong>
         </p>
         <div class="shape-card-grid" id="basicShapeCards"></div>
 
@@ -186,7 +192,7 @@
           • <strong>何时切「随机抽题」</strong>：新学一个音程用<strong>顺序练</strong>；熟了以后再切<strong>随机抽弦抽形状</strong>，防止靠顺序死记硬背。
         </div>
         <p class="lead" style="margin-bottom: 12px;">
-          <strong>Step 1</strong> 只高亮目标弦（不标根音品格）→ <strong>Step 2</strong> 给出 `R` 和形状名（不画目标音、不剧透是否补偿）→ <strong>核对</strong> 才亮出答案与补偿说明。
+          <strong>Step 1</strong> 只高亮目标弦（不标根音品格）→ <strong>Step 2</strong> 给出 <code>R</code> 和形状名（不画目标音、不剧透是否补偿）→ <strong>核对</strong> 才亮出答案与补偿说明。
         </p>
 
         <div class="trainer-shell" id="webIntervalsTrainer">
@@ -252,8 +258,8 @@
               <option value="free">模式：随机抽弦抽形状（熟练巩固）</option>
             </select>
             <select class="ctrl-select" data-role="find-root">
-              <option value="on" selected>Find Root First：开</option>
-              <option value="off">Find Root First：关（直接练形状）</option>
+              <option value="on" selected>根音方式：先找根音 R 再找形状</option>
+              <option value="off">根音方式：跳过找根音（直接显示 R 专练形状）</option>
             </select>
             <label class="ctrl-group" style="font-size:12.5px; color:var(--text-muted);">
               <input type="checkbox" data-role="hint-comp" /> 提前提示是否需补偿
@@ -380,9 +386,9 @@
     </main>
   </div>
 
-  <script src="../assets/app.js?v=6"></script>
-  <script src="../assets/fretboard.js?v=6"></script>
-  <script src="../assets/trainer.js?v=6"></script>
+  <script src="../assets/app.js?v=7"></script>
+  <script src="../assets/fretboard.js?v=7"></script>
+  <script src="../assets/trainer.js?v=7"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       FretboardApp.initBasicShapeCards(document.getElementById("basicShapeCards"));

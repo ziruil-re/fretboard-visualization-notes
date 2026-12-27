@@ -325,8 +325,18 @@
     container.appendChild(svg);
   }
 
+  function shortShapeCode(shapeId) {
+    if (shapeId === "asc1") return "A1";
+    if (shapeId === "asc2") return "A2";
+    if (shapeId === "desc1") return "D1";
+    if (shapeId === "desc2") return "D2";
+    return shapeId || "";
+  }
+
   /**
    * Compact vertical diagram matching guitar chord-box orientation (6E left .. 1e right)
+   * Labels each dot with A1/A2 (ascending, green) or D1/D2 (descending, contrast) so learners
+   * can match diagrams 1-to-1 with Core Drill prompts!
    */
   function renderVerticalDiagram(container, rStr, rFret, minFret, maxFret, targets) {
     const padL = 28;
@@ -374,21 +384,31 @@
     for (const t of targets) {
       svg.appendChild(el("line", {
         x1: sx(rStr), y1: fy(rFret), x2: sx(t.s), y2: fy(t.f),
-        stroke: "var(--accent)", "stroke-width": 1.4, opacity: 0.4,
+        stroke: t.dir === "asc" ? "var(--ok)" : "var(--accent)", "stroke-width": 1.4, opacity: 0.48,
       }));
     }
 
-    // Target dots
+    // Target dots with explicit A1 / A2 / D1 / D2 labels
     for (const t of targets) {
-      svg.appendChild(el("circle", { cx: sx(t.s), cy: fy(t.f), r: 9.2, fill: "var(--tone)" }));
+      const isAsc = t.dir === "asc";
+      svg.appendChild(el("circle", {
+        cx: sx(t.s),
+        cy: fy(t.f),
+        r: 9.8,
+        fill: isAsc ? "var(--ok)" : "var(--tone)",
+      }));
       svg.appendChild(el("text", {
-        x: sx(t.s), y: fy(t.f) + 3.5, "text-anchor": "middle",
-        "font-size": 9.5, "font-weight": 700, fill: "var(--tone-text)",
-      }, t.interval));
+        x: sx(t.s),
+        y: fy(t.f) + 3.4,
+        "text-anchor": "middle",
+        "font-size": 8.8,
+        "font-weight": 800,
+        fill: isAsc ? "#fff" : "var(--tone-text)",
+      }, shortShapeCode(t.shapeId)));
     }
 
     // Root dot
-    svg.appendChild(el("circle", { cx: sx(rStr), cy: fy(rFret), r: 9.5, fill: "var(--accent)" }));
+    svg.appendChild(el("circle", { cx: sx(rStr), cy: fy(rFret), r: 9.8, fill: "var(--accent)" }));
     svg.appendChild(el("text", {
       x: sx(rStr), y: fy(rFret) + 3.5, "text-anchor": "middle",
       "font-size": 10, "font-weight": 700, fill: "#fff",
@@ -461,7 +481,7 @@
           s: t.s,
           f: t.f,
           kind: t.compensated ? "comp" : "tone",
-          label: t.interval,
+          label: CHORD_PRESETS[mode] ? t.interval : shortShapeCode(t.shapeId),
         });
         if (showLines) {
           lines.push({ s1: rStr, f1: rFret, s2: t.s, f2: t.f, compensated: t.compensated });
@@ -690,18 +710,90 @@
     render("mPent");
   }
 
+  /**
+   * Chapter 2 Interactive 12-Fret Note Reference Map (helps beginners learn BEFORE blind drills)
+   */
+  function initNoteReferenceMap(rootEl) {
+    if (!rootEl) return;
+    const NATURALS = new Set(["C", "D", "E", "F", "G", "A", "B"]);
+    const HALF_PAIRS = new Set(["E", "F", "B", "C"]);
+    const LANDMARKS = new Set([0, 3, 5, 7, 9, 12]);
+    let filter = "naturals"; // naturals | half | landmarks | C | A
+    let picked = null;
+
+    const fbBox = rootEl.querySelector("[data-role='board']");
+    const readout = rootEl.querySelector("[data-role='readout']");
+
+    function render() {
+      const markers = [];
+      for (let s = 0; s <= 5; s++) {
+        for (let f = 0; f <= 12; f++) {
+          const nm = noteNameAt(s, f);
+          let show = false;
+          let kind = "tone";
+          if (filter === "naturals" && NATURALS.has(nm)) {
+            show = true;
+            kind = nm === "C" ? "root" : (nm === "E" || nm === "F" || nm === "B") ? "ok" : "tone";
+          } else if (filter === "half" && HALF_PAIRS.has(nm)) {
+            show = true;
+            kind = (nm === "E" || nm === "F") ? "comp" : "root";
+          } else if (filter === "landmarks" && LANDMARKS.has(f)) {
+            show = true;
+            kind = f === 0 || f === 12 ? "root" : "ok";
+          } else if ((filter === "C" || filter === "A") && nm === filter) {
+            show = true;
+            kind = "root";
+          }
+          if (show) markers.push({ s, f, kind, label: nm });
+        }
+      }
+
+      if (picked) {
+        markers.push({ s: picked.s, f: picked.f, kind: "comp", label: noteNameAt(picked.s, picked.f), r: 12.5 });
+      }
+
+      renderHorizontalFretboard(fbBox, {
+        minFret: 0,
+        maxFret: 12,
+        markers,
+        onClickFret: (s, f) => {
+          picked = { s, f };
+          const nm = noteNameAt(s, f);
+          if (readout) {
+            readout.innerHTML = `点击查询：<strong>${STRING_LABELS[s]} 弦 第 ${f} 品 = ${nm}</strong>（高八度同音在同弦第 ${f <= 3 ? f + 12 : f} 品${f === 0 ? " / 12 品" : ""}）`;
+          }
+          render();
+        },
+      });
+    }
+
+    rootEl.querySelectorAll("[data-ref-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        rootEl.querySelectorAll("[data-ref-filter]").forEach((x) => x.classList.remove("active"));
+        btn.classList.add("active");
+        filter = btn.getAttribute("data-ref-filter");
+        picked = null;
+        render();
+      });
+    });
+
+    render();
+  }
+
   global.FretboardApp = {
     NOTE_NAMES,
     STRING_OPEN_MIDI,
     STRING_LABELS,
     SHAPES,
     CHORD_PRESETS,
+    shortShapeCode,
     getCompOffset,
     noteNameAt,
     computeShapeTargets,
     renderHorizontalFretboard,
     initShapeLab,
     initBasicShapeCards,
+    initNoteReferenceMap,
     initRootTrainer,
     initReuseDemo,
   };
