@@ -876,25 +876,32 @@
   }
 
   const FINGERING_ROTATIONS = {
-    "0,4": ["1 → 4", "2 → 4", "1 → 3"],
-    "0,3": ["1 → 4", "1 → 3", "2 → 4"],
+    "0,4": ["1 → 4"],
+    "0,3": ["1 → 4", "1 → 3"],
     "0,-1": ["2 → 1", "3 → 2", "4 → 3"],
     "0,-2": ["3 → 1", "4 → 2"],
     "1,-1": ["2 → 1", "3 → 2", "4 → 3"],
     "1,-2": ["3 → 1", "4 → 2"],
-    "1,2": ["1 → 3", "2 → 4", "1 → 4"],
+    "1,0": ["1 → 1 滚指", "2 → 2 滚指", "3 → 3 滚指"],
+    "1,2": ["1 → 3", "2 → 4"],
     "1,1": ["1 → 2", "2 → 3", "3 → 4"],
-    "2,-3": ["4 → 1", "3 → 1"],
+    "1,3": ["1 → 4"],
+    "2,-3": ["4 → 1"],
+    "2,-2": ["3 → 1", "4 → 2"],
     "2,1": ["1 → 2", "2 → 3", "3 → 4"],
-    "2,0": ["1 → 1 滚指", "2 → 2 滚指", "3 → 3 滚指", "1 → 2 分指"],
-    "-1,-3": ["4 → 1", "3 → 1"],
+    "2,2": ["1 → 3", "2 → 4"],
+    "2,0": ["1 → 1 滚指", "2 → 2 滚指", "3 → 3 滚指"],
+    "-1,-3": ["4 → 1"],
     "-1,-4": ["4 → 1（大跨度）"],
-    "-1,0": ["1 → 1 滚指", "2 → 2 滚指", "3 → 3 滚指", "2 → 1 分指"],
+    "-1,0": ["1 → 1 滚指", "2 → 2 滚指", "3 → 3 滚指"],
     "-1,-1": ["2 → 1", "3 → 2", "4 → 3"],
-    "-1,4": ["1 → 4", "1 → 3"],
-    "-1,3": ["1 → 4", "1 → 3", "2 → 4"],
+    "-1,-2": ["3 → 1", "4 → 2"],
+    "-1,4": ["1 → 4"],
+    "-1,3": ["1 → 4", "1 → 3"],
+    "-1,2": ["1 → 3", "2 → 4"],
     "-2,2": ["1 → 3", "2 → 4"],
     "-2,1": ["1 → 2", "2 → 3", "3 → 4"],
+    "-2,0": ["1 → 1 滚指", "2 → 2 滚指", "3 → 3 滚指"],
   };
 
   function getFingeringSuggestion(target, rStr, rFret) {
@@ -903,19 +910,19 @@
     if (list && list.length) return list;
     const df = target.f - rFret;
     if (df === 0) return ["1 → 1 滚指", "2 → 2 滚指", "3 → 3 滚指"];
-    if (df > 0) return ["1 → 2 / 2 → 3", "1 → 3 / 2 → 4", "1 → 4"];
-    return ["2 → 1 / 3 → 2", "3 → 1 / 4 → 2", "4 → 1"];
+    if (df === 1) return ["1 → 2", "2 → 3", "3 → 4"];
+    if (df === 2) return ["1 → 3", "2 → 4"];
+    if (df === -1) return ["2 → 1", "3 → 2", "4 → 3"];
+    if (df === -2) return ["3 → 1", "4 → 2"];
+    return df > 0 ? ["1 → 4"] : ["4 → 1"];
   }
 
   /* ------------------------------------------------------------------
-   * 4. Multi-Interval Trainer (Chapter 4 — Sec 5 & Sec 6, #19-#26)
-   *    Strict NO-SPOILER. Supports:
-   *      - interval group: 3/5/7 | b3/b5/b7 | all6
-   *      - root mode: fixed | random (with enharmonic display!)
-   *      - shape filter: all | asc | desc | asc1 | asc2 | desc1 | desc2
-   *      - string order: low2high (6→1) | high2low (1→6, #24!) | random
-   *      - Find Root First ON/OFF (#26!)
-   *      - Fingering rotation hint (#25!)
+   * 4. Multi-Interval & Internalization Trainer (Chapter 4)
+   *    Strict NO-SPOILER. Truly integrates all 3 internalization techniques:
+   *      1) Descending focus: 1e -> 6E reverse traversal + Desc shapes only
+   *      2) Multi-fingering drill: locks SAME shape until all ergonomic fingerings are played
+   *      3) Silent root anchor (no-root-first): HIDES both R fret and target fret until reveal!
    * ------------------------------------------------------------------ */
   const ENHARMONIC_ROOTS = [
     ["C"], ["C#", "Db"], ["D"], ["Eb", "D#"], ["E"], ["F"],
@@ -930,30 +937,34 @@
 
   function initMultiIntervalsTrainer(el) {
     if (!activeTrainerEl) activeTrainerEl = el;
+    let activePreset = "nat-fixed";
     let group = "nat"; // nat | flat | all6
     let rootMode = "fixed"; // fixed | random
     let rootPc = 9; // A
     let currentRootName = "A";
     let shapeConstraint = "all"; // all | asc | desc | asc1 | asc2 | desc1 | desc2
     let strOrder = "low2high"; // low2high | high2low | random
-    let findRootFirst = true;
+    let findRootMode = "on"; // "on" (find R then target) | "silent" (silently anchor R without plucking or seeing R fret!)
+    let fingerDrill = false; // when true: cycle all ergonomic fingerings on the SAME shape before next prompt!
     let hintComp = false;
-    let showFingerTip = true;
-    let avoidOpen = true; // #22 practical tip!
+    let avoidOpen = true;
 
     let curPrompt = null;
     let stringSeqIdx = 0;
-    let phase = "root"; // root | interval | done
+    let phase = "root"; // "root" | "interval" | "done" | "finger-cycle"
+    let fingerIdx = 0;
     let completed = 0;
 
+    const presetBtns = el.querySelectorAll("[data-preset]");
+    const presetDescEl = el.querySelector("[data-role='preset-desc']");
     const groupSel = el.querySelector("[data-role='group']");
     const rootModeSel = el.querySelector("[data-role='root-mode']");
     const rootSel = el.querySelector("[data-role='root-note']");
     const shapeSel = el.querySelector("[data-role='shape-filter']");
     const strOrderSel = el.querySelector("[data-role='str-order']");
     const findRootSel = el.querySelector("[data-role='find-root']");
+    const fingerDrillChk = el.querySelector("[data-role='finger-drill']");
     const hintCompChk = el.querySelector("[data-role='hint-comp']");
-    const fingerChk = el.querySelector("[data-role='show-finger']");
     const avoidOpenChk = el.querySelector("[data-role='avoid-open']");
     const randRootBtn = el.querySelector("[data-role='rand-root']");
     const actionBtn = el.querySelector("[data-role='action']");
@@ -968,6 +979,70 @@
     const boardEl = el.querySelector("[data-role='board']");
     const statsEl = el.querySelector("[data-role='stats']");
 
+    const PRESET_CONFIGS = {
+      "nat-fixed": {
+        group: "nat", rootMode: "fixed", shape: "all", strOrder: "low2high", findRoot: "on", fingerDrill: false,
+        desc: "阶段 ①：固定 1 个根音，按 6E→1e 顺序混练大调自然组（3 / 5 / 7），开口念出「根音 + 形状名」。",
+      },
+      "nat-rand": {
+        group: "nat", rootMode: "random", shape: "asc1", strOrder: "random", findRoot: "on", fingerDrill: false,
+        desc: "阶段 ②：随机根音（含 A#/Bb 等音），单形状限定（先练仅 Asc 1，无第 2 形状自动回退；熟后在下方切 Asc 2 / Desc 1 / Desc 2）。",
+      },
+      "flat-mix": {
+        group: "flat", rootMode: "fixed", shape: "all", strOrder: "low2high", findRoot: "on", fingerDrill: false,
+        desc: "阶段 ③：固定根音混练降音组（b3 / b5 / b7），熟后在下方切换随机根音，重点留意跨 2–3 弦补偿。",
+      },
+      "all6-mix": {
+        group: "all6", rootMode: "random", shape: "all", strOrder: "random", findRoot: "on", fingerDrill: false,
+        desc: "阶段 ④：全部 6 个基础和弦音 + 随机根音综合测试，打通四大七和弦全部骨架音。",
+      },
+      "tech-desc": {
+        group: "all6", rootMode: "fixed", shape: "desc", strOrder: "high2low", findRoot: "on", fingerDrill: false,
+        desc: "🔥 内化专练 1（下行形状）：从最细的 1e 弦反向往 6E 弦遍历，锁定只练下行形状（Desc 1 / 2），打破“只会往上爬”的惯性。",
+      },
+      "tech-finger": {
+        group: "all6", rootMode: "fixed", shape: "all", strOrder: "low2high", findRoot: "on", fingerDrill: true,
+        desc: "🖐 内化专练 2（同形多指法）：专门筛选可换指的形状，核对后先不换题，强迫你用 2–3 组不同手指轮流弹完同一形状再下一题！",
+      },
+      "tech-noroot": {
+        group: "all6", rootMode: "random", shape: "all", strOrder: "random", findRoot: "silent", fingerDrill: false,
+        desc: "👁 内化专练 3（默锚 R 直接弹）：出题不标根音品格、也不准拨响根音！眼睛在目标弦上默找 R，直接弹响目标和弦音，按空格一并核对。",
+      },
+    };
+
+    function syncControlsFromState() {
+      if (groupSel) groupSel.value = group;
+      if (rootModeSel) rootModeSel.value = rootMode;
+      if (shapeSel) shapeSel.value = shapeConstraint;
+      if (strOrderSel) strOrderSel.value = strOrder;
+      if (findRootSel) findRootSel.value = findRootMode;
+      if (fingerDrillChk) fingerDrillChk.checked = fingerDrill;
+      presetBtns.forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-preset") === activePreset);
+      });
+      if (presetDescEl) {
+        const cfg = PRESET_CONFIGS[activePreset];
+        presetDescEl.textContent = cfg ? cfg.desc : "自定义参数模式：可随时点上方预设一键回到标准训练方案。";
+      }
+    }
+
+    function applyPreset(key) {
+      const cfg = PRESET_CONFIGS[key];
+      if (!cfg) return;
+      activePreset = key;
+      group = cfg.group;
+      rootMode = cfg.rootMode;
+      shapeConstraint = cfg.shape;
+      strOrder = cfg.strOrder;
+      findRootMode = cfg.findRoot;
+      fingerDrill = cfg.fingerDrill;
+      stringSeqIdx = 0;
+      syncControlsFromState();
+      pickPrompt();
+      render();
+      if (pacer.isRunning()) pacer.restartCycle();
+    }
+
     function getIntervalPool() {
       if (group === "nat") return ["3", "5", "7"];
       if (group === "flat") return ["b3", "b5", "b7"];
@@ -979,7 +1054,6 @@
       if (shapeConstraint === "all") return allTargets;
       if (shapeConstraint === "asc") return allTargets.filter((t) => t.dir === "asc");
       if (shapeConstraint === "desc") return allTargets.filter((t) => t.dir === "desc");
-      // #20 rule: dedicate session to single shape id (e.g. asc1), fall back to sole shape in same dir if requested #2 doesn't exist
       const exact = allTargets.filter((t) => t.shapeId === shapeConstraint);
       if (exact.length) return exact;
       const dir = shapeConstraint.startsWith("asc") ? "asc" : "desc";
@@ -991,7 +1065,7 @@
       const pool = getIntervalPool();
       const strings = strOrder === "high2low" ? [5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5];
 
-      for (let attempt = 0; attempt < 24; attempt++) {
+      for (let attempt = 0; attempt < 36; attempt++) {
         if (rootMode === "random") {
           let n = Math.floor(Math.random() * 12);
           if (n === rootPc) n = (n + 5) % 12;
@@ -1011,15 +1085,16 @@
         const rFret = findRootFretOnString(rStr, rootPc, prefLo, 11);
         if (rFret < minF) continue;
 
-        // Shuffle intervals to check one with an available matching shape on this string
         const ivTries = shuffleArr(pool);
         for (const iv of ivTries) {
           const allT = FB.computeShapeTargets(rStr, rFret, iv, "all", minF, 15);
-          const matched = filterTargetsForConstraint(allT);
+          let matched = filterTargetsForConstraint(allT);
+          if (fingerDrill) {
+            matched = matched.filter((t) => getFingeringSuggestion(t, rStr, rFret).length >= 2);
+          }
           if (matched.length) {
             const target = matched[Math.floor(Math.random() * matched.length)];
             const fingers = getFingeringSuggestion(target, rStr, rFret);
-            const rotFinger = fingers[Math.floor(Math.random() * fingers.length)];
             curPrompt = {
               rStr,
               rFret,
@@ -1027,11 +1102,11 @@
               rootName: currentRootName,
               iv,
               target,
-              rotFinger,
               fingers,
-              fallbackUsed: shapeConstraint.match(/^(asc|desc)[12]$/) && target.shapeId !== shapeConstraint,
+              fallbackUsed: Boolean(shapeConstraint.match(/^(asc|desc)[12]$/)) && target.shapeId !== shapeConstraint,
             };
-            phase = findRootFirst ? "root" : "interval";
+            fingerIdx = 0;
+            phase = findRootMode === "silent" ? "interval" : (fingerDrill ? "interval" : "root");
             return;
           }
         }
@@ -1040,19 +1115,19 @@
       // Guaranteed fallback
       const rStr = 1;
       const rFret = findRootFretOnString(rStr, rootPc, 2, 11);
-      const t = FB.computeShapeTargets(rStr, rFret, pool[0], "all", 1, 15)[0];
+      const t = FB.computeShapeTargets(rStr, rFret, "3", "asc2", 1, 15)[0] || FB.computeShapeTargets(rStr, rFret, pool[0], "all", 1, 15)[0];
       curPrompt = {
         rStr,
         rFret,
         rootPc,
         rootName: currentRootName,
-        iv: pool[0],
+        iv: t.interval,
         target: t,
-        rotFinger: "2 → 1",
-        fingers: ["2 → 1", "3 → 2"],
+        fingers: getFingeringSuggestion(t, rStr, rFret),
         fallbackUsed: false,
       };
-      phase = findRootFirst ? "root" : "interval";
+      fingerIdx = 0;
+      phase = findRootMode === "silent" ? "interval" : (fingerDrill ? "interval" : "root");
     }
 
     const pacer = createBeatPacer(el, {
@@ -1066,6 +1141,10 @@
       onCycleEnd: () => {
         if (phase === "root") {
           phase = "interval";
+          render();
+        } else if (phase === "done" && fingerDrill && curPrompt && fingerIdx + 1 < curPrompt.fingers.length) {
+          fingerIdx++;
+          completed++;
           render();
         } else {
           pickPrompt();
@@ -1082,6 +1161,11 @@
         phase = "done";
         completed++;
         render();
+      } else if (phase === "done" && fingerDrill && curPrompt && fingerIdx + 1 < curPrompt.fingers.length) {
+        fingerIdx++;
+        completed++;
+        render();
+        if (pacer.isRunning()) pacer.restartCycle();
       } else {
         pickPrompt();
         render();
@@ -1095,8 +1179,8 @@
       const t = p.target;
       const strLabel = FB.STRING_LABELS[p.rStr];
       const targetNote = FB.noteNameAt(t.s, t.f);
-      const modeText = strOrder === "high2low" ? "1e→6E 反向练下行" : strOrder === "low2high" ? "6E→1e 正序" : "随机弦";
-      const rootText = rootMode === "random" ? `随机根音（本次含等音拼写：${p.rootName}）` : `固定根音：${p.rootName}`;
+      const modeText = strOrder === "high2low" ? "1e→6E 反向" : strOrder === "low2high" ? "6E→1e 正序" : "随机弦";
+      const rootText = rootMode === "random" ? `随机根音：${p.rootName}` : `固定根音：${p.rootName}`;
 
       if (rootSel) rootSel.style.display = rootMode === "fixed" ? "" : "none";
       if (randRootBtn) randRootBtn.style.display = rootMode === "fixed" ? "" : "none";
@@ -1104,9 +1188,9 @@
       contextEl && (contextEl.textContent = `${rootText} · 锚点弦：${strLabel} · ${modeText}`);
 
       if (rootBadge) {
-        if (!findRootFirst) {
-          rootBadge.innerHTML = `R<small>只看不弹</small>`;
-          rootBadge.className = "solo-badge done";
+        if (findRootMode === "silent") {
+          rootBadge.innerHTML = `R<small>${phase === "done" ? p.rootName + " 默锚" : "默找 " + p.rootName + " · 不弹"}</small>`;
+          rootBadge.className = "solo-badge " + (phase === "done" ? "done" : "pending");
         } else {
           rootBadge.innerHTML = `R<small>${phase === "root" ? "找根音 " + p.rootName : "锚点 R"}</small>`;
           rootBadge.className = "solo-badge " + (phase === "root" ? "active" : "done");
@@ -1120,28 +1204,49 @@
       }
 
       if (cueEl) {
+        const compMsg = t.compensated
+          ? `跨 2–3 断层补偿（${t.comp > 0 ? "上行 +1 品" : "下行 -1 品"}）`
+          : "原型无补偿";
+
         if (phase === "root") {
           cueEl.textContent = `Step 1：先在 ${strLabel} 弦找到并弹响根音 ${p.rootName}（位置已隐藏）`;
           cueEl.className = "solo-cue";
         } else if (phase === "interval") {
-          const hint = hintComp ? (t.compensated ? "（提示：需跨 G–B 补偿）" : "（提示：不需补偿）") : "";
-          const fbNote = p.fallbackUsed ? " · 本音程无第2形状，已回退唯一可用形状" : "";
-          const noPluck = !findRootFirst ? "直接弹目标音（不要弹响 R，只在眼里钉住它！）" : `大声念出「${p.iv}, ${t.label}」并在琴上弹响`;
-          cueEl.textContent = `Step 2：${noPluck}${hint}${fbNote}（答案已隐藏）`;
+          const hint = hintComp ? (t.compensated ? "（提示：需跨 2–3 弦补偿）" : "（提示：不需补偿）") : "";
+          const fbNote = p.fallbackUsed ? " · 本音程无第 2 形状，已回退唯一形状" : "";
+          if (findRootMode === "silent") {
+            cueEl.textContent = `默锚直出：眼睛在 ${strLabel} 弦默定位根音 ${p.rootName}（千万不要弹响它！），直接弹出「${p.iv} · ${t.label}」${hint}${fbNote}`;
+          } else if (fingerDrill) {
+            cueEl.textContent = `多指法第 1 遍：用【${p.fingers[0]} 指】弹响「${p.iv} · ${t.label}」${hint}（答案已隐藏）`;
+          } else {
+            cueEl.textContent = `Step 2：大声念出「${p.iv}, ${t.label}」并在琴上弹响${hint}${fbNote}（答案已隐藏）`;
+          }
           cueEl.className = "solo-cue" + (hintComp && t.compensated ? " comp" : "");
         } else {
-          const compMsg = t.compensated
-            ? `跨 2–3 断层补偿（${t.comp > 0 ? "上行 +1 品" : "下行 -1 品"}）`
-            : "原型无补偿";
-          cueEl.textContent = `核对：${p.rootName} 的 ${p.iv}（${t.label}，${compMsg}）→ ${FB.STRING_LABELS[t.s]} 弦 ${t.f} 品（${targetNote}）`;
+          if (fingerDrill && fingerIdx > 0) {
+            cueEl.textContent = `保持同一形状！现在换用第 ${fingerIdx + 1}/${p.fingers.length} 组指法【${p.fingers[fingerIdx]} 指】再弹一遍（${FB.STRING_LABELS[t.s]}弦${t.f}品 · ${targetNote}）`;
+          } else if (findRootMode === "silent") {
+            cueEl.textContent = `核对：默锚点 ${p.rootName}（${strLabel}弦${p.rFret}品，只看不弹）→ ${p.iv}（${t.label}，${compMsg}）= ${FB.STRING_LABELS[t.s]}弦${t.f}品（${targetNote}）`;
+          } else {
+            cueEl.textContent = `核对：${p.rootName} 的 ${p.iv}（${t.label}，${compMsg}）→ ${FB.STRING_LABELS[t.s]} 弦 ${t.f} 品（${targetNote}）`;
+          }
           cueEl.className = "solo-cue" + (t.compensated ? " comp" : "");
         }
       }
 
       if (fingerEl) {
-        if (showFingerTip && phase !== "root") {
-          fingerEl.style.display = "";
-          fingerEl.innerHTML = `🖐 指法防固化挑战（#25）：本次尝试 <strong>${p.rotFinger}</strong> 指 · 可换用：${p.fingers.join(" / ")}`;
+        if (fingerDrill && p.fingers.length >= 2) {
+          fingerEl.style.display = "flex";
+          fingerEl.style.justifyContent = "center";
+          fingerEl.style.gap = "8px";
+          fingerEl.style.flexWrap = "wrap";
+          fingerEl.innerHTML = p.fingers.map((fStr, idx) => {
+            const isCur = idx === fingerIdx;
+            const isDone = phase === "done" && idx < fingerIdx;
+            const cls = isDone ? "chord-chip done" : isCur ? "chord-chip current" : "chord-chip";
+            const prefix = isDone ? "✓ " : isCur ? "👉 " : "";
+            return `<span class="${cls}">${prefix}指法 ${idx + 1}：${fStr}</span>`;
+          }).join("");
         } else {
           fingerEl.style.display = "none";
         }
@@ -1149,15 +1254,19 @@
 
       if (actionBtn) {
         if (phase === "root") actionBtn.textContent = "显示锚点 R 并进入 Step 2（空格）→";
-        else if (phase === "interval") actionBtn.textContent = "显示目标音核对答案（空格）→";
+        else if (phase === "interval") actionBtn.textContent = "核对答案（空格）→";
+        else if (fingerDrill && fingerIdx + 1 < p.fingers.length) actionBtn.textContent = `换下一组指法：${p.fingers[fingerIdx + 1]}（空格）→`;
         else actionBtn.textContent = "下一题（空格）→";
       }
 
-      statsEl && (statsEl.textContent = `本轮已完成：${completed} 题 · 点击此卡片后可用空格推进`);
+      statsEl && (statsEl.textContent = `本轮已完成：${completed} 次 · 点击此区域后可按空格推进`);
 
       const markers = [];
       const lines = [];
-      if (phase === "interval" || phase === "done") {
+      // STRICT NO-SPOILER:
+      // - In "silent" mode, DO NOT show R until phase === "done"!
+      // - In "on" mode, show R in phase "interval" and "done"
+      if ((findRootMode !== "silent" && (phase === "interval" || phase === "done")) || (findRootMode === "silent" && phase === "done")) {
         markers.push({ s: p.rStr, f: p.rFret, kind: "root", label: "R" });
       }
       if (phase === "done") {
@@ -1165,24 +1274,44 @@
         lines.push({ s1: p.rStr, f1: p.rFret, s2: t.s, f2: t.f, compensated: t.compensated });
       }
 
+      const showStringHintZone = phase === "root" || (findRootMode === "silent" && phase === "interval");
       FB.renderHorizontalFretboard(boardEl, {
         minFret: 0,
         maxFret: 15,
         showGBBand: true,
-        zone: phase === "root" ? { strMin: p.rStr, strMax: p.rStr, fretMin: avoidOpen ? 1 : 0, fretMax: 15 } : null,
+        zone: showStringHintZone ? { strMin: p.rStr, strMax: p.rStr, fretMin: avoidOpen ? 1 : 0, fretMax: 15 } : null,
         markers,
         lines,
       });
     }
 
-    groupSel && groupSel.addEventListener("change", () => { group = groupSel.value; pickPrompt(); render(); });
-    rootModeSel && rootModeSel.addEventListener("change", () => { rootMode = rootModeSel.value; pickPrompt(); render(); });
+    presetBtns.forEach((btn) => {
+      btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-preset")));
+    });
+
+    function markCustom() {
+      activePreset = "custom";
+      syncControlsFromState();
+    }
+
+    groupSel && groupSel.addEventListener("change", () => { group = groupSel.value; markCustom(); pickPrompt(); render(); });
+    rootModeSel && rootModeSel.addEventListener("change", () => { rootMode = rootModeSel.value; markCustom(); pickPrompt(); render(); });
     rootSel && rootSel.addEventListener("change", () => { rootPc = Number(rootSel.value); pickPrompt(); render(); });
-    shapeSel && shapeSel.addEventListener("change", () => { shapeConstraint = shapeSel.value; pickPrompt(); render(); });
-    strOrderSel && strOrderSel.addEventListener("change", () => { strOrder = strOrderSel.value; stringSeqIdx = 0; pickPrompt(); render(); });
-    findRootSel && findRootSel.addEventListener("change", () => { findRootFirst = findRootSel.value === "on"; phase = findRootFirst ? "root" : "interval"; render(); });
+    shapeSel && shapeSel.addEventListener("change", () => { shapeConstraint = shapeSel.value; markCustom(); pickPrompt(); render(); });
+    strOrderSel && strOrderSel.addEventListener("change", () => { strOrder = strOrderSel.value; stringSeqIdx = 0; markCustom(); pickPrompt(); render(); });
+    findRootSel && findRootSel.addEventListener("change", () => {
+      findRootMode = findRootSel.value;
+      markCustom();
+      phase = findRootMode === "silent" ? "interval" : (fingerDrill ? "interval" : "root");
+      render();
+    });
+    fingerDrillChk && fingerDrillChk.addEventListener("change", () => {
+      fingerDrill = fingerDrillChk.checked;
+      markCustom();
+      pickPrompt();
+      render();
+    });
     hintCompChk && hintCompChk.addEventListener("change", () => { hintComp = hintCompChk.checked; render(); });
-    fingerChk && fingerChk.addEventListener("change", () => { showFingerTip = fingerChk.checked; render(); });
     avoidOpenChk && avoidOpenChk.addEventListener("change", () => { avoidOpen = avoidOpenChk.checked; pickPrompt(); render(); });
     randRootBtn && randRootBtn.addEventListener("click", () => {
       rootPc = Math.floor(Math.random() * 12);
@@ -1196,11 +1325,11 @@
       if (!curPrompt) return;
       const rMidi = FB.STRING_OPEN_MIDI[curPrompt.rStr] + curPrompt.rFret;
       const tMidi = FB.STRING_OPEN_MIDI[curPrompt.target.s] + curPrompt.target.f;
-      if (findRootFirst) {
+      if (findRootMode === "silent") {
+        playMidiTone(tMidi, 0, 0.75);
+      } else {
         playMidiTone(rMidi, 0, 0.5);
         playMidiTone(tMidi, 0.48, 0.72);
-      } else {
-        playMidiTone(tMidi, 0, 0.75);
       }
     });
 
@@ -1213,15 +1342,16 @@
       }
     });
 
+    syncControlsFromState();
     pickPrompt();
     render();
   }
 
   /* ------------------------------------------------------------------
-   * 5. Real-Time Arpeggio Builder Trainer (Chapter 5 — Sec 7, #27-#36)
+   * 5. Real-Time Arpeggio Builder Trainer (Chapter 5)
    *    Two modes:
    *      - "chain": 1-octave arpeggio from R/3/5/7 (Forward/Reverse) & starting finger 1-4
-   *      - "flex":  Pathway flexibility drill (#34/#35), exhausting Asc1/Asc2/Desc1/Desc2 from R
+   *      - "flex":  Pathway flexibility drill, exhausting Asc1/Asc2/Desc1/Desc2 from R
    *    Strict no-spoiler step-by-step reveal!
    * ------------------------------------------------------------------ */
   function initArpeggioTrainer(el) {
@@ -1569,10 +1699,10 @@
 
         if (tipEl) {
           const tips = {
-            "R": "串联秘诀（#28）：1 指起步的 R→R 往往落在 2 指，紧接着无缝接 2 指起步的 R→R（落到 4 指）！始终锚定起步 R，不重复拨弦。",
-            "3": "关键突破（#30）：这是第一次「不先弹根音」！心里钉住 R，到达末尾高八度 3 时，立刻把视觉锚点切换到上方新的 R。",
-            "5": "多路线（#32）：因为 5 度有 2 个上行形状（Asc 1/2），每个手指都能衍生出 2 条不同指型路径，短练防脑累！",
-            "7": "双重视角秘诀（#33）：大七度既能看作上方根音左侧 1 品（Desc 1），也能看作下方根音的 Asc 1！",
+            "R": "串联秘诀：1 指起步的 R→R 往往落在 2 指，紧接着无缝接 2 指起步的 R→R（落到 4 指）！始终锚定起步 R，不重复拨弦。",
+            "3": "关键突破：这是第一次「不先弹根音」！心里钉住 R，到达末尾高八度 3 时，立刻把视觉锚点切换到上方新的 R。",
+            "5": "多路线提示：因为 5 度有 2 个上行形状（Asc 1/2），每个手指都能衍生出 2 条不同指型路径，短练防脑累！",
+            "7": "双重视角秘诀：大七度既能看作上方根音左侧 1 品（Desc 1），也能看作下方根音的 Asc 1！",
           };
           tipEl.textContent = tips[startSlot] || "";
         }
@@ -1610,7 +1740,7 @@
           });
         }
 
-        statsEl && (statsEl.textContent = `已完成完整琶音：${completed} 条 · 提醒：F/G/C 各练熟后切换 Min7 / Dom7 / m7b5（#36）`);
+        statsEl && (statsEl.textContent = `已完成完整琶音：${completed} 条 · 提醒：C/F/G 各练熟后切换 Min7 / Dom7 / m7b5`);
 
         FB.renderHorizontalFretboard(boardEl, {
           minFret: 0,
@@ -1620,10 +1750,10 @@
           lines,
         });
       } else {
-        // Flexibility mode (#34 / #35)
+        // Flexibility mode
         const st = seqSteps[stepIdx % seqSteps.length];
         if (!st) return;
-        const dirText = direction === "asc" ? "上行穷尽（#34）" : "下行穷尽（#35）";
+        const dirText = direction === "asc" ? "上行穷尽" : "下行穷尽";
         contextEl && (contextEl.textContent = `${rootName}${def.suffix} · 路径灵活性练习（${dirText}）· 第 ${(stepIdx % seqSteps.length) + 1} / ${seqSteps.length} 步`);
 
         if (badgesEl) {
@@ -1650,7 +1780,7 @@
           }
         }
         if (tipEl) {
-          tipEl.textContent = "训练重点（#34–#35）：每次弹完必须回到根音 R，再去找下一个形状！把每个音程的 Asc 1/2 或 Desc 1/2 全部榨干。";
+          tipEl.textContent = "训练重点：每次弹完必须回到根音 R，再去找下一个形状！把每个音程的 Asc 1/2 或 Desc 1/2 全部榨干。";
         }
         if (actionBtn) {
           actionBtn.textContent = flexRevealed ? "下一组形状（空格）→" : "显示目标位置核对（空格）→";
@@ -1709,13 +1839,13 @@
   }
 
   /* ------------------------------------------------------------------
-   * 6. Chord Changes Tone Trainer (Chapter 6 — Sec 8, #37-#45)
+   * 6. Chord Changes Tone Trainer (Chapter 6)
    *    Mirrors Solo's Changes Trainer progression:
    *      - static chord type + random root (Randomize Key on Repeat: ON)
    *      - Autumn Leaves (G minor standard skeleton) / ii-V-I / custom
    *      - 1 / 2 / 3 / 4 chord tones + Forward / Reverse / Random order
-   *      - 3-string x 5-fret zone limitation (#40) or full fretboard (#45)
-   *      - Direction constraint (#45: all descending / all ascending)
+   *      - 3-string x 5-fret zone limitation or full fretboard
+   *      - Direction constraint (all descending / all ascending)
    *    STRICT NO-SPOILER before reveal!
    * ------------------------------------------------------------------ */
   function initChangesChordToneTrainer(el) {
@@ -1756,6 +1886,7 @@
     let revealed = false;
     let rounds = 0;
 
+    const presetBtns = el.querySelectorAll("[data-preset]");
     const sourceSel = el.querySelector("[data-role='source']");
     const levelSel = el.querySelector("[data-role='level']");
     const orderSel = el.querySelector("[data-role='iv-order']");
@@ -1770,6 +1901,37 @@
     const skipBtn = el.querySelector("[data-role='next']");
     const resetBtn = el.querySelector("[data-role='reset']");
     const hearBtn = el.querySelector("[data-role='hear']");
+
+    const CH6_PRESETS = {
+      "s1": { source: "static-min7", level: "1-3", order: "fwd", zoneMode: "zone", dirLimit: "any" },
+      "s2": { source: "static-min7", level: "2-37", order: "rand", zoneMode: "zone", dirLimit: "any" },
+      "s3": { source: "static-min7", level: "3-357", order: "rand", zoneMode: "zone", dirLimit: "any" },
+      "s4": { source: "autumn", level: "4-all", order: "rand", zoneMode: "zone", dirLimit: "any" },
+      "s5": { source: "autumn", level: "4-all", order: "rand", zoneMode: "all", dirLimit: "desc" },
+    };
+
+    function applyCh6Preset(key) {
+      const cfg = CH6_PRESETS[key];
+      if (!cfg) return;
+      source = cfg.source;
+      levelKey = cfg.level;
+      ivOrder = cfg.order;
+      zoneMode = cfg.zoneMode;
+      dirLimit = cfg.dirLimit;
+      chordIdx = 0; rounds = 0;
+      chords = source.startsWith("static-") ? [] : (PROGRESSIONS[source] || PROGRESSIONS.autumn).split(/\s+/).map(parseChordSymbol).filter(Boolean);
+      if (sourceSel) sourceSel.value = source;
+      if (levelSel) levelSel.value = levelKey;
+      if (orderSel) orderSel.value = ivOrder;
+      if (zoneModeSel) zoneModeSel.value = zoneMode;
+      if (dirLimitSel) dirLimitSel.value = dirLimit;
+      presetBtns.forEach((b) => b.classList.toggle("active", b.getAttribute("data-preset") === key));
+      pickNextChord();
+      render();
+      if (pacer.isRunning()) pacer.restartCycle();
+    }
+
+    presetBtns.forEach((b) => b.addEventListener("click", () => applyCh6Preset(b.getAttribute("data-preset"))));
 
     const stripEl = el.querySelector("[data-role='strip']");
     const chordNameEl = el.querySelector("[data-role='chord-name']");
