@@ -1137,3 +1137,54 @@ select.ctrl-select {
   background: var(--ok);
   transform: scale(1.25);
 }
+
+/* Large single-glance combined prompt (Ch 3 free/proficient drill mode) */
+.solo-combo-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0 12px;
+  font-size: clamp(1.35rem, 3vw, 1.95rem);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.combo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+}
+
+.combo-pill.root {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+}
+
+.combo-pill.shape {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.combo-pill.shape.hit {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+
+.combo-pill.shape.comp {
+  background: var(--comp);
+  border-color: var(--comp);
+  color: #fff;
+}
+
+.combo-arrow {
+  color: var(--text-muted);
+  font-weight: 700;
+}

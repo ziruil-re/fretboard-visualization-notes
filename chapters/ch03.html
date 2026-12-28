@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>第 3 章：基础和弦音形状库 · 终极指板可视化</title>
-  <link rel="stylesheet" href="../assets/style.css?v=9" />
+  <link rel="stylesheet" href="../assets/style.css?v=10" />
 </head>
 <body>
   <div class="mobile-topbar">
@@ -204,6 +204,7 @@
             <div class="ctrl-group">
               <button type="button" class="chip-btn" data-role="rand-root">🎲 随机根音</button>
               <button type="button" class="chip-btn" data-role="prev">← 上一步</button>
+              <button type="button" class="chip-btn" data-role="reset">↺ 重置本轮</button>
             </div>
           </div>
 
@@ -271,8 +272,9 @@
 
           <div class="solo-stage">
             <div class="solo-context" data-role="context"></div>
+            <div class="solo-combo-prompt" data-role="combo-prompt" style="display:none;"></div>
             <div class="solo-badges">
-              <div class="solo-badge active" data-role="root-badge">1<small>先找 R</small></div>
+              <div class="solo-badge active" data-role="root-badge">6E<small>找根音 A</small></div>
               <div class="solo-badge pending" data-role="iv-badge">3<small>上行 1</small></div>
             </div>
             <div class="solo-cue" data-role="cue"></div>
@@ -389,9 +391,9 @@
     </main>
   </div>
 
-  <script src="../assets/app.js?v=9"></script>
-  <script src="../assets/fretboard.js?v=9"></script>
-  <script src="../assets/trainer.js?v=9"></script>
+  <script src="../assets/app.js?v=10"></script>
+  <script src="../assets/fretboard.js?v=10"></script>
+  <script src="../assets/trainer.js?v=10"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       FretboardApp.initBasicShapeCards(document.getElementById("basicShapeCards"));

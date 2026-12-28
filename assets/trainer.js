@@ -709,6 +709,8 @@
 
     const rootBadge = el.querySelector("[data-role='root-badge']");
     const ivBadge = el.querySelector("[data-role='iv-badge']");
+    const badgesWrap = el.querySelector(".solo-badges");
+    const comboPromptEl = el.querySelector("[data-role='combo-prompt']");
     const contextEl = el.querySelector("[data-role='context']");
     const cueEl = el.querySelector("[data-role='cue']");
     const boardEl = el.querySelector("[data-role='board']");
@@ -722,8 +724,19 @@
     const refToneChk = el.querySelector("[data-pace='ref-tone']");
     const actionBtn = el.querySelector("[data-role='action']");
     const prevBtn = el.querySelector("[data-role='prev']");
+    const resetBtn = el.querySelector("[data-role='reset']");
     const hearBtn = el.querySelector("[data-role='hear']");
     const randRootBtn = el.querySelector("[data-role='rand-root']");
+
+    function initialPhase() {
+      // Proficient ("free") mode is always 1-step (shows string+root & shape together in one glance!)
+      if (drillMode === "free") return "interval";
+      return findRootFirst ? "root" : "interval";
+    }
+
+    function shortDirNum(label) {
+      return (label || "").replace(/\s*\(.*\)/, "").trim();
+    }
 
     function buildSteps() {
       const list = [];
@@ -743,7 +756,7 @@
       }
       steps = list;
       stepIdx = 0;
-      phase = findRootFirst ? "root" : "interval";
+      phase = initialPhase();
     }
 
     function currentStep() {
@@ -787,14 +800,22 @@
         if (steps.length > 1 && n === stepIdx) n = (n + 1) % steps.length;
         stepIdx = n;
       }
-      phase = findRootFirst ? "root" : "interval";
+      phase = initialPhase();
       render();
     }
 
     function goPrev() {
       stepIdx = (stepIdx - 1 + steps.length) % steps.length;
-      phase = findRootFirst ? "root" : "interval";
+      phase = initialPhase();
       render();
+    }
+
+    function resetDrill() {
+      stepIdx = 0;
+      completed = 0;
+      phase = initialPhase();
+      render();
+      if (pacer.isRunning()) pacer.restartCycle();
     }
 
     function advanceByUser() {
@@ -818,32 +839,61 @@
       const rootName = NOTE_NAMES[rootPc];
       const strLabel = FB.STRING_LABELS[st.rStr];
       const targetNoteName = FB.noteNameAt(t.s, t.f);
+      const shapeShort = shortDirNum(t.label);
+      const isFree = drillMode === "free";
       const compText = t.compensated
-        ? ` · 需跨 G–B 补偿（${t.comp > 0 ? "往琴桥 +1 品" : "往琴头 -1 品"}）`
-        : " · 未跨 G–B（原型形状）";
+        ? ` · 需跨 2–3 弦补偿（${t.comp > 0 ? "往琴桥 +1 品" : "往琴头 -1 品"}）`
+        : " · 未跨 2–3 弦（原型形状）";
 
-      contextEl && (contextEl.textContent =
-        `当前弦：${strLabel} 弦 · 根音：${rootName} · 第 ${stepIdx + 1} / ${steps.length} 步` +
-        (drillMode === "ordered" ? "（按 6→1 弦顺序）" : "（随机抽题）")
+      if (findRootSel) findRootSel.style.display = isFree ? "none" : "";
+
+      contextEl && (contextEl.textContent = isFree
+        ? `熟练巩固 · 随机抽弦抽形状（一步直出，一眼看完直接弹）`
+        : `新手顺序 · 当前弦：${strLabel} 弦 · 根音：${rootName} · 第 ${stepIdx + 1} / ${steps.length} 步`
       );
+
+      if (comboPromptEl && badgesWrap) {
+        if (isFree) {
+          badgesWrap.style.display = "none";
+          comboPromptEl.style.display = "flex";
+          const shapeCls = phase === "done" ? (t.compensated ? "combo-pill shape comp" : "combo-pill shape hit") : "combo-pill shape";
+          const revealExtra = phase === "done" ? ` · ${FB.STRING_LABELS[t.s]}弦${t.f}品 (${targetNoteName})` : "";
+          comboPromptEl.innerHTML =
+            `<span class="combo-pill root">${strLabel} 弦 · 根音 ${rootName}</span>` +
+            `<span class="combo-arrow">→</span>` +
+            `<span class="${shapeCls}">${intervalKey} · ${shapeShort}${revealExtra}</span>`;
+        } else {
+          comboPromptEl.style.display = "none";
+          badgesWrap.style.display = "flex";
+        }
+      }
 
       if (rootBadge) {
         if (!findRootFirst) {
           rootBadge.style.display = "none";
         } else {
           rootBadge.style.display = "";
-          rootBadge.innerHTML = `1<small>${phase === "root" ? "找根音 " + rootName : "锚点 R"}</small>`;
+          rootBadge.innerHTML = `${strLabel}<small>${phase === "root" ? "找根音 " + rootName : "锚点 R (" + rootName + ")"}</small>`;
           rootBadge.className = "solo-badge " + (phase === "root" ? "active" : "done");
         }
       }
 
       if (ivBadge) {
-        ivBadge.innerHTML = `${intervalKey}<small>${phase === "done" ? targetNoteName + " 揭晓" : t.label.split(" ")[0]}</small>`;
+        ivBadge.innerHTML = `${intervalKey}<small>${phase === "done" ? targetNoteName + " · " + shapeShort : shapeShort}</small>`;
         ivBadge.className = "solo-badge " + (phase === "done" ? "hit" : phase === "interval" ? "active" : "pending");
       }
 
       if (cueEl) {
-        if (phase === "root") {
+        if (isFree) {
+          if (phase === "interval") {
+            const hint = hintComp ? (t.compensated ? "（提示：需补偿）" : "（提示：不需补偿）") : "";
+            cueEl.textContent = `在 ${strLabel} 弦定位根音 ${rootName}，直接弹出「${intervalKey} · ${shapeShort}」${hint}（答案已隐藏）`;
+            cueEl.className = "solo-cue" + (hintComp && t.compensated ? " comp" : "");
+          } else {
+            cueEl.textContent = `核对：${strLabel} 弦 ${st.rFret} 品 (${rootName}) → ${FB.STRING_LABELS[t.s]} 弦 ${t.f} 品 (${targetNoteName})${compText}`;
+            cueEl.className = "solo-cue" + (t.compensated ? " comp" : "");
+          }
+        } else if (phase === "root") {
           cueEl.textContent = `Step 1：先在 ${strLabel} 弦自己找到并弹响根音 ${rootName}（位置已隐藏）`;
           cueEl.className = "solo-cue";
         } else if (phase === "interval") {
@@ -858,7 +908,7 @@
 
       if (actionBtn) {
         if (phase === "root") actionBtn.textContent = "显示根音并进入 Step 2（空格）→";
-        else if (phase === "interval") actionBtn.textContent = "显示目标音核对答案（空格）→";
+        else if (phase === "interval") actionBtn.textContent = "核对答案（空格）→";
         else actionBtn.textContent = "下一个形状（空格）→";
       }
 
@@ -869,7 +919,8 @@
       // STRICT NO-SPOILER markers
       const markers = [];
       const lines = [];
-      if (phase === "interval" || phase === "done") {
+      // In free mode, hide R fret until reveal too so both R and target reveal together cleanly
+      if ((!isFree && (phase === "interval" || phase === "done")) || (isFree && phase === "done")) {
         markers.push({ s: st.rStr, f: st.rFret, kind: "root", label: "R" });
       }
       if (phase === "done") {
@@ -882,12 +933,12 @@
         lines.push({ s1: st.rStr, f1: st.rFret, s2: t.s, f2: t.f, compensated: t.compensated });
       }
 
+      const highlightAnchorString = phase === "root" || (isFree && phase === "interval");
       FB.renderHorizontalFretboard(boardEl, {
         minFret: 0,
         maxFret: 15,
         showGBBand: true,
-        // Subtle string highlight in Step 1 so user knows which string to search WITHOUT giving away fret!
-        zone: phase === "root" ? { strMin: st.rStr, strMax: st.rStr, fretMin: 0, fretMax: 15 } : null,
+        zone: highlightAnchorString ? { strMin: st.rStr, strMax: st.rStr, fretMin: 0, fretMax: 15 } : null,
         markers,
         lines,
       });
@@ -895,6 +946,7 @@
 
     actionBtn && actionBtn.addEventListener("click", advanceByUser);
     prevBtn && prevBtn.addEventListener("click", () => { goPrev(); if (pacer.isRunning()) pacer.restartCycle(); });
+    resetBtn && resetBtn.addEventListener("click", resetDrill);
     ivSel && ivSel.addEventListener("change", () => { intervalKey = ivSel.value; buildSteps(); render(); });
     rootSel && rootSel.addEventListener("change", () => { rootPc = Number(rootSel.value); buildSteps(); render(); });
     randRootBtn && randRootBtn.addEventListener("click", () => {
@@ -903,8 +955,14 @@
       buildSteps();
       render();
     });
-    drillSel && drillSel.addEventListener("change", () => { drillMode = drillSel.value; stepIdx = 0; phase = findRootFirst ? "root" : "interval"; render(); });
-    findRootSel && findRootSel.addEventListener("change", () => { findRootFirst = findRootSel.value === "on"; phase = findRootFirst ? "root" : "interval"; render(); });
+    drillSel && drillSel.addEventListener("change", () => {
+      drillMode = drillSel.value;
+      stepIdx = drillMode === "free" ? Math.floor(Math.random() * Math.max(1, steps.length)) : 0;
+      phase = initialPhase();
+      render();
+      if (pacer.isRunning()) pacer.restartCycle();
+    });
+    findRootSel && findRootSel.addEventListener("change", () => { findRootFirst = findRootSel.value === "on"; phase = initialPhase(); render(); });
     hintCompChk && hintCompChk.addEventListener("change", () => { hintComp = hintCompChk.checked; render(); });
     hearBtn && hearBtn.addEventListener("click", () => {
       const st = currentStep();
@@ -1330,7 +1388,7 @@
       }
 
       if (ivBadge) {
-        const shapeShort = t.label.split(" ")[0];
+        const shapeShort = (t.label || "").replace(/\s*\(.*\)/, "").trim();
         ivBadge.innerHTML = `${p.iv}<small>${phase === "done" ? targetNote + " · " + shapeShort : shapeShort}</small>`;
         ivBadge.className = "solo-badge " + (phase === "done" ? "hit" : phase === "interval" ? "active" : "pending");
       }
@@ -1941,7 +1999,7 @@
           b1.innerHTML = `R<small>每次回 R</small>`;
           const b2 = document.createElement("div");
           b2.className = "solo-badge " + (flexRevealed ? "hit" : "active");
-          b2.innerHTML = `${st.iv}<small>${st.shapeLabel.split(" ")[0]}</small>`;
+          b2.innerHTML = `${st.iv}<small>${(st.shapeLabel || "").replace(/\s*\(.*\)/, "").trim()}</small>`;
           badgesEl.appendChild(b1);
           badgesEl.appendChild(b2);
         }
