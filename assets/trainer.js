@@ -719,6 +719,7 @@
     const drillSel = el.querySelector("[data-role='drill-mode']");
     const findRootSel = el.querySelector("[data-role='find-root']");
     const hintCompChk = el.querySelector("[data-role='hint-comp']");
+    const refToneChk = el.querySelector("[data-pace='ref-tone']");
     const actionBtn = el.querySelector("[data-role='action']");
     const prevBtn = el.querySelector("[data-role='prev']");
     const hearBtn = el.querySelector("[data-role='hear']");
@@ -751,6 +752,16 @@
     }
 
     const pacer = createBeatPacer(el, {
+      onBeat: (beatIdx, _beats, beatSec) => {
+        if (beatIdx === 0 && refToneChk && refToneChk.checked) {
+          const st = currentStep();
+          if (!st) return;
+          const midi = phase === "root"
+            ? (FB.STRING_OPEN_MIDI[st.rStr] + st.rFret)
+            : (FB.STRING_OPEN_MIDI[st.target.s] + st.target.f);
+          playSustainedTone(midi, beatSec);
+        }
+      },
       onRevealBeat: () => {
         if (phase === "interval") {
           phase = "done";
